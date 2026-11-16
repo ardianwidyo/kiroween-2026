@@ -19,6 +19,17 @@ inclusion: always
 - Python 3.12, FastAPI, Pydantic v2, `uv` for dependencies.
 - Pipeline engine in `apps/api/engine/` — pure functions, no I/O inside operators.
   Sources (RSS/JSON/CSV fetch) live in `apps/api/sources/` and are injected.
+- Engine libraries (from `specs/001-pipe-engine/research.md`):
+  - `httpx` (async fetch, guarded against SSRF in `sources/http.py`)
+  - `feedparser` (RSS/Atom)
+  - `python-dateutil` (dates)
+  - `google-re2` (user regex, no ReDoS)
+  - `jsonschema` (validation)
+  - `datamodel-code-generator` (models from schema)
+  - `slowapi` (rate limits)
+  - `respx` (HTTP mocks in tests)
+- A uv workspace root `pyproject.toml` (config only) makes `uv run …` work from the
+  repo root.
 - Storage: SQLite for dev; PostgreSQL (Cloud SQL / Neon) for production.
 - Tests: pytest + **Hypothesis** for every operator (see constitution principle III).
 - LLM "medium" (natural language → pipeline JSON): provider interface in
