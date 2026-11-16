@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>cs.AI updates on arXiv.org</title>
+  <id>https://papers.example.org/atom/cs.AI</id>
+  <updated>2026-11-16T00:00:00Z</updated>
+  <entry>
+    <id>https://papers.example.org/abs/2611.00001</id>
+    <title>Planning with learned world models for AI agents</title>
+    <link href="https://papers.example.org/abs/2611.00001" rel="alternate"/>
+    <updated>2026-11-16T00:00:00Z</updated>
+    <summary>We study planning in learned latent spaces.</summary>
+    <author><name>A. Researcher</name></author>
+  </entry>
+  <entry>
+    <id>https://papers.example.org/abs/2611.00002</id>
+    <title>A survey of LLM evaluation methods</title>
+    <link href="https://papers.example.org/abs/2611.00002" rel="alternate"/>
+    <updated>2026-11-15T12:00:00Z</updated>
+    <summary>We survey benchmarks and metrics.</summary>
+    <author><name>B. Scholar</name></author>
+  </entry>
+  <entry>
+    <id>https://papers.example.org/abs/2611.00003</id>
+    <title>Graph methods for scheduling</title>
+    <link href="https://papers.example.org/abs/2611.00003" rel="alternate"/>
+    <updated>2026-11-15T08:00:00Z</updated>
+    <summary>Classical scheduling, revisited.</summary>
+  </entry>
+  <entry>
+    <id>https://example.org/stories/2</id>
+    <title>Why AI agents fail at long tasks (preprint)</title>
+    <link href="https://example.org/stories/2" rel="alternate"/>
+    <updated>2026-11-14T10:00:00Z</updated>
+    <summary>The same article as a story on the front page.</summary>
+  </entry>
+  <entry>
+    <id>https://papers.example.org/abs/2611.00005</id>
+    <title>Tool use in small language models</title>
+    <link href="https://papers.example.org/abs/2611.00005" rel="alternate"/>
+    <updated>2026-11-13T09:30:00Z</updated>
+    <summary>An empirical study.</summary>
+  </entry>
+</feed>
