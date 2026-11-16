@@ -1,0 +1,15 @@
+"""Request limits shared by the HTTP layer."""
+
+from __future__ import annotations
+
+from typing import Final
+
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+
+MAX_BODY_BYTES: Final = 256 * 1024
+RUN_LIMIT: Final = "20/minute"
+VALIDATE_LIMIT: Final = "60/minute"
+READ_LIMIT: Final = "120/minute"
+
+limiter = Limiter(key_func=get_remote_address)
