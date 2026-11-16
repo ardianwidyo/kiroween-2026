@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "tremors-from-below",
+  "name": "Tremors from Below",
+  "description": "The earth stirs: today's strongest quakes.",
+  "example": true,
+  "nodes": [
+    { "id": "quakes", "type": "source.json", "label": "Quakes, past day",
+      "config": {
+        "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+        "itemsPath": "features",
+        "fields": { "title": "properties.title", "link": "properties.url", "published": "properties.time" },
+        "extraPaths": { "mag": "properties.mag", "place": "properties.place" }
+      } },
+    { "id": "omens", "type": "map", "label": "Read the omens",
+      "config": { "ops": [
+        { "rename": { "from": "mag", "to": "magnitude" } },
+        { "set": { "field": "omen", "value": "tremor" } }
+      ] } },
+    { "id": "strongest", "type": "sort", "label": "Strongest first",
+      "config": { "field": "magnitude", "direction": "desc" } },
+    { "id": "top10", "type": "limit", "label": "Top 10", "config": { "count": 10 } },
+    { "id": "out", "type": "output", "label": "Resurrection", "config": {} }
+  ],
+  "edges": [
+    { "from": "quakes", "to": "omens" },
+    { "from": "omens", "to": "strongest" },
+    { "from": "strongest", "to": "top10" },
+    { "from": "top10", "to": "out" }
+  ]
+}

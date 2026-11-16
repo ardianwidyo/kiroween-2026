@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "graveyard-shift-ai-news",
+  "name": "Graveyard Shift AI News",
+  "description": "Whispers of AI from the night-shift tech crypts.",
+  "example": true,
+  "nodes": [
+    { "id": "hn", "type": "source.feed", "label": "Hacker News",
+      "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "arxiv", "type": "source.feed", "label": "arXiv cs.AI",
+      "config": { "url": "https://rss.arxiv.org/atom/cs.AI" } },
+    { "id": "merge", "type": "merge", "label": "Gather the spirits", "config": {} },
+    { "id": "ai", "type": "filter", "label": "Mentions AI",
+      "config": { "field": "title", "op": "regex", "value": "\\b(AI|LLM|agents?)\\b" } },
+    { "id": "unique", "type": "dedupe", "label": "One of each", "config": { "field": "link" } },
+    { "id": "newest", "type": "sort", "label": "Newest first",
+      "config": { "field": "published", "direction": "desc" } },
+    { "id": "top10", "type": "limit", "label": "Top 10", "config": { "count": 10 } },
+    { "id": "out", "type": "output", "label": "Resurrection", "config": {} }
+  ],
+  "edges": [
+    { "from": "hn", "to": "merge" },
+    { "from": "arxiv", "to": "merge" },
+    { "from": "merge", "to": "ai" },
+    { "from": "ai", "to": "unique" },
+    { "from": "unique", "to": "newest" },
+    { "from": "newest", "to": "top10" },
+    { "from": "top10", "to": "out" }
+  ]
+}

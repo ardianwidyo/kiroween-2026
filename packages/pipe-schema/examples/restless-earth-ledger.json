@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "restless-earth-ledger",
+  "name": "Restless Earth Ledger",
+  "description": "A few days of seismic omens near the haunted northern coasts.",
+  "example": true,
+  "nodes": [
+    { "id": "ledger", "type": "source.csv", "label": "Quakes, past week",
+      "config": {
+        "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.csv",
+        "fields": { "title": "place" }
+      } },
+    { "id": "alaska", "type": "filter", "label": "Alaska only",
+      "config": { "field": "title", "op": "contains", "value": "Alaska" } },
+    { "id": "recent", "type": "filter", "label": "Last 3 days",
+      "config": { "field": "published", "op": "dateBetween", "from": "-P3D" } },
+    { "id": "newest", "type": "sort", "label": "Newest first",
+      "config": { "field": "published", "direction": "desc" } },
+    { "id": "top15", "type": "limit", "label": "Top 15", "config": { "count": 15 } },
+    { "id": "out", "type": "output", "label": "Resurrection", "config": {} }
+  ],
+  "edges": [
+    { "from": "ledger", "to": "alaska" },
+    { "from": "alaska", "to": "recent" },
+    { "from": "recent", "to": "newest" },
+    { "from": "newest", "to": "top15" },
+    { "from": "top15", "to": "out" }
+  ]
+}
