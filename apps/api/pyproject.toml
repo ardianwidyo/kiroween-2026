@@ -1,0 +1,36 @@
+[project]
+name = "phantom-pipes-api"
+version = "0.1.0"
+description = "Phantom Pipes pipeline engine and API"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi[standard]",
+  "pydantic>=2",
+  "httpx",
+  "feedparser",
+  "python-dateutil",
+  "google-re2",
+  "jsonschema",
+  "slowapi",
+]
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "hypothesis",
+  "respx",
+  "ruff",
+  "mypy",
+  "datamodel-code-generator",
+  "types-python-dateutil",
+  "types-jsonschema",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["engine", "sources", "server"]

@@ -1,0 +1,37 @@
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["apps/api/engine/schema_models.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["engine", "sources", "server"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests"]
+pythonpath = ["apps/api"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["real_network: talks to a loopback server instead of the respx network mock"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "apps/api"
+explicit_package_bases = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["engine.*"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["engine.schema_models"]
+ignore_errors = true
