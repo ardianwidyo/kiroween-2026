@@ -1,0 +1,26 @@
+# IMPORTANT: never ignore .kiro/ (required by Kiroween rules)
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Env & local data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Property tests for pipeline operators",
+  "description": "When a pipeline engine operator is saved, make sure it has Hypothesis property tests for its invariants and run them.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["apps/api/engine/**/*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "An engine operator changed. Check apps/api/tests/ for Hypothesis property-based tests covering this operator's invariants (as listed in the Correctness Properties section of the related .kiro/specs/*/design.md). Add any missing properties, run `uv run pytest apps/api/tests -q`, and fix failures in the operator, not by weakening the property."
+  }
+}

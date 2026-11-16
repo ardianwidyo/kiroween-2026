@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Haunted UI accessibility check",
+  "description": "When a frontend component is saved, check it against the haunted design system and accessibility rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["apps/web/src/**/*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the edited component against .kiro/steering/design-system.md: uses theme tokens (no hard-coded colors), text contrast >= 4.5:1, keyboard operable, animations disabled under prefers-reduced-motion, spooky effects carry meaning. Fix issues directly and list what you changed."
+  }
+}

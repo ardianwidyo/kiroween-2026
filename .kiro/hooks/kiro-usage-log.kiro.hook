@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Log Kiro usage for the write-up",
+  "description": "When a Kiro spec task list changes, append a short dated entry to docs/KIRO_USAGE.md so the submission write-up builds itself.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/specs/*/tasks.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Append one dated bullet to the 'Build log' section of docs/KIRO_USAGE.md: which spec/tasks progressed, which Kiro feature helped (spec, hook, steering, MCP, PBT, powers), and anything Kiro got wrong and how it was corrected. Keep it to 1-3 lines, in English."
+  }
+}

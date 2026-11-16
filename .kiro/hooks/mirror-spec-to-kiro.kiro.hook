@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Mirror spec-kit feature to Kiro spec",
+  "description": "When a spec-kit spec, plan, or tasks file changes, update the matching .kiro/specs/<feature>/ requirements.md, design.md and tasks.md following .kiro/steering/spec-workflow.md.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["specs/*/spec.md", "specs/*/plan.md", "specs/*/tasks.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec-kit artifact changed. Following .kiro/steering/spec-workflow.md, update the mirrored Kiro spec in .kiro/specs/<feature-name>/ (requirements.md in EARS format, design.md with a Correctness Properties section, tasks.md with requirement references). Only change what is affected and keep task checkboxes that are already ticked."
+  }
+}
