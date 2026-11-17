@@ -45,8 +45,8 @@ that the steering doc leaves open.
 ## R4. State, immutability, undo/redo (FR-012, FR-019)
 
 - **Decision**: Zustand stores:
-  - `editorStore`: the pipe document, the layout, the selection, and a revision
-    counter. Updates go through `zundo` (temporal middleware, limit 50).
+  - `editorStore`: the pipe document, the layout, the selection, and two revision
+    counters (`revision` for autosave, `previewRevision` for runs). Updates go through `zundo` (temporal middleware, limit 50).
   - `runStore`: the latest run result, the revision it belongs to, the run phase, and
     the last service error.
 
@@ -132,16 +132,16 @@ that the steering doc leaves open.
 ## R8. Live preview scheduling (FR-015, FR-019, FR-025, SC-003)
 
 - **Decision**: A scheduler with these rules:
-  - Every committed edit bumps `revision`.
+  - Every committed change to the pipe bumps `previewRevision`. Layout-only changes (moving a node) do not, so dragging never triggers a run.
   - When live preview is on and the local checks pass, a trailing debounce of
     **800 ms** fires.
   - Runs are also spaced at least **3 s** apart (about 20 per minute, the service
     limit). An edit made inside the 3 s window schedules one trailing run at the
     window's end. Nothing is queued beyond that.
-  - At most one request is in flight. A newer revision aborts the older request
+  - At most one request is in flight. A newer `previewRevision` aborts the older request
     (`AbortController`).
   - Whatever happens to aborts, a response is applied only if its
-    `revision === editorStore.revision`.
+    `previewRevision === editorStore.previewRevision`.
 
   When the service answers 429, live preview pauses for the `Retry-After` time (or
   60 s if there is no header) and shows a countdown. Network errors back off
@@ -242,7 +242,7 @@ that the steering doc leaves open.
   | ectoplasm | animated `stroke-dashoffset` on edges with `count > 0` and a success source, plus a soft glow on success nodes | data flowed |
   | fog | an SVG `feTurbulence` overlay, 30% opacity, `pointer-events: none` | run in progress |
   | tombstone | a clip-path card with a crack SVG, the error message, and an **Exorcise** button | error with a fix action |
-  | candle | the flame on the Run button flickers | revision ≠ last previewed revision |
+  | candle | the flame on the Run button flickers | `previewRevision` ≠ the result's `resultRevision` |
 
   All animation lasts 600 ms or less per cycle. A single `@media
   (prefers-reduced-motion: reduce)` block, plus a `useReducedMotion` hook for JS,
