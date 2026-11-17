@@ -3,7 +3,12 @@
 # Node
 node_modules/
 dist/
+build/
 .vite/
+coverage/
+playwright-report/
+test-results/
+*.log
 
 # Python
 __pycache__/
