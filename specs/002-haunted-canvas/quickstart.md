@@ -77,5 +77,10 @@ Automated gate, run on 2026-11-17 from `apps/web` (API on :8000 for the live che
 | Initial JS bundle | 208 KB gzip (limit 350 KB) |
 | Fonts and assets | listed with licenses in `apps/web/ASSETS.md` (OFL-1.1, own work) |
 
-Not yet done: the manual scenarios Q1–Q16 against the real API, and the timed Q16 run
-(SC-009, under 60 s). They stay under T085.
+Manual scenarios, run by the author against the real API on 2026-11-17:
+
+| Check | Result |
+|---|---|
+| Q1–Q16 | all pass |
+| Q16, the 60 s demo sequence (SC-009) | about 50 s (limit 60 s) |
+| SC-002, building a 4-node pipe from an empty canvas (limit 2 min) | not timed separately |

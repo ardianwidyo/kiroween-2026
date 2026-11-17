@@ -11,6 +11,6 @@ Tick both lists together. Tests are written first in every phase.
 - [x] Phase 6 US4 Understand and fix a broken node (T059–T066): R4.1–R4.4, E1, E2
 - [x] Phase 7 US5 Keep working without losing changes (T067–T073): R5.1–R5.3
 - [x] Phase 8 US6 Use the canvas with a keyboard (T074–T079): R6.1–R6.3
-- [ ] Phase 9 Polish and cross-cutting (T080–T089): R7.3, R7.5, R7.6, all
+- [x] Phase 9 Polish and cross-cutting (T080–T089): R7.3, R7.5, R7.6, all
 
-Phases 1–8 are done. Phase 9 stays open until T085 (the manual Q1–Q16 run and the timed Q16) is done.
+All phases are done. T085 passed on 2026-11-17: Q1–Q16 all pass, and Q16 took about 50 s.

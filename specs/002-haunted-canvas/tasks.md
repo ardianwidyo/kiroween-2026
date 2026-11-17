@@ -441,7 +441,7 @@ tested on its own.
   - licenses (FR-032): list every font and SVG asset with its license in `apps/web/ASSETS.md`. Only OFL, MIT, or own work is allowed, and no third-party trademarks
 
   Record the results in `specs/002-haunted-canvas/quickstart.md` under "Last verified"
-- [ ] T085 Run every manual scenario Q1–Q16 in `specs/002-haunted-canvas/quickstart.md` against the real API, and time Q16 (it must be < 60 s, SC-009)
+- [X] T085 Run every manual scenario Q1–Q16 in `specs/002-haunted-canvas/quickstart.md` against the real API, and time Q16 (it must be < 60 s, SC-009)
 - [X] T086 [P] Update `.kiro/steering/tech.md`: add `@dagrejs/dagre`, `zundo`, Ajv 2020, `json-schema-to-typescript`, `@fontsource` Cinzel and Inter, and the Editor File envelope. Also update `.kiro/steering/structure.md`: the web tests live next to the code (`*.test.ts(x)`) or in `apps/web/tests/{property,contract,e2e}/`
 - [X] T087 [P] Update `docs/DEMO_SCRIPT.md` with a "Canvas slice (feature `002-haunted-canvas`)" section for scenes 0:30–1:45: open example → edit → live preview → break the source → Exorcise
 - [X] T088 [P] Add an entry to `docs/KIRO_USAGE.md` for the notable Kiro moments of this feature (spec mirror, steering `fileMatch` on `apps/web/**`, and any property test that caught a bug)
