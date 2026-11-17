@@ -26,4 +26,4 @@ inclusion: always
 Rules:
 - New code goes under `apps/` or `packages/`; never at repo root.
 - One feature = one `specs/NNN-name/` folder + one `.kiro/specs/name/` mirror.
-- Tests live next to code (`*.test.ts`) or in `apps/api/tests/`.
+- Tests live next to code (`*.test.ts(x)`), in `apps/web/tests/{property,contract,e2e}/`, or in `apps/api/tests/`.
