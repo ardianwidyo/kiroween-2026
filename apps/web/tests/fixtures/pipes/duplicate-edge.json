@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "duplicate-edge-pipe",
+  "name": "Duplicate Edge Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "out" },
+    { "from": "src", "to": "out" }
+  ]
+}

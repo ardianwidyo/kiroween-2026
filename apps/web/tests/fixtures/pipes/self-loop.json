@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "self-loop-pipe",
+  "name": "Self Loop Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "m", "type": "merge", "config": {} },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "m" },
+    { "from": "m", "to": "m" },
+    { "from": "m", "to": "out" }
+  ]
+}

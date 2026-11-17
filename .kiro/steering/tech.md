@@ -8,11 +8,13 @@ inclusion: always
 
 ## Frontend (`apps/web`)
 - Vite + React 18 + TypeScript (strict).
-- Node canvas: React Flow (`@xyflow/react`).
+- Node canvas: React Flow (`@xyflow/react`) + Dagre (`@dagrejs/dagre`) auto-layout.
 - Styling: Tailwind CSS with design tokens defined in `apps/web/src/theme/tokens.ts`
-  (colors, glow, fog, motion durations). No hard-coded colors in components.
-- State: Zustand. Data fetching: TanStack Query.
-- Tests: Vitest + Testing Library; property tests with `fast-check`.
+  (colors, glow, fog, motion durations) and self-hosted `@fontsource/cinzel` + `@fontsource/inter`. No hard-coded colors in components.
+- State: Zustand (`zundo` temporal middleware for undo/redo of `{pipe, layout}`). Data fetching: TanStack Query.
+- Schema & local validation: `json-schema-to-typescript` (`src/pipe/pipe.generated.ts`) + Ajv 2020 (`ajv/dist/2020`) + `ajv-formats`.
+- Persistence: Editor File envelope (`format: "phantom-pipes.editor/v1"`, `savedAt`, `pipe`, `layout`, `settings`) in `localStorage` (`phantom-pipes:draft:v1`) and JSON import/export.
+- Tests: Vitest + Testing Library; property tests with `fast-check`; E2E + a11y with Playwright + `@axe-core/playwright`.
 - Accessibility: WCAG AA contrast, keyboard operable canvas, `prefers-reduced-motion`.
 
 ## Backend (`apps/api`)

@@ -64,3 +64,11 @@ but has not yet been executed by Kiro.
   a stable host showed no overhead. The review also showed that the same tools can mislead:
   ruff's autofix removed `as exc` from an `except` block whose closure used it, which
   would have raised `NameError` later (Python unbinds that name when the block ends).
+
+### 2026-11-17: feature 002-haunted-canvas (built with Spec Kit skills + Kiro mirror)
+
+- **Spec mirror & steering (`fileMatch: apps/web/**`).** Synchronized `specs/002-haunted-canvas/{spec,plan,tasks}.md` to `.kiro/specs/haunted-canvas/{requirements,design,tasks}.md` (T000) before writing any frontend code, and enforced `design-system.md` tokens (`tokens.ts`, no hard-coded hex/rgb in `src/components/**`) and `jsx-a11y` + `no-restricted-syntax` on `dangerouslySetInnerHTML`.
+- **Client/server validation parity.** Replicated `apps/api/engine/validate.py` envelope-plus-per-node Ajv 2020 validation and graph/date checks in `apps/web/src/pipe/{schema,checks}.ts` so the client catches every pre-run error with the exact same error codes (`cycle`, `unknown_node_type`, `invalid_date_bound`, etc.), leaving only RE2 lookaround syntax (`invalid_regex`) to the server.
+- **Property-based & fake-timer tests caught state/timing bugs early.**
+  - In `store.test.ts` / `ops.prop.test.ts`, testing undo/redo alongside selection revealed that `zundo` recorded a snapshot on `select()` unless `equality` compared `{pipe, layout}` by reference.
+  - In `scheduler.test.ts`, testing 429 cooldown expiry showed that calling `scheduleRun(0)` queued an extra `setTimeout` instead of firing immediately when spacing had already elapsed; fixed by invoking `executeScheduledRun()` directly on cooldown timer completion.

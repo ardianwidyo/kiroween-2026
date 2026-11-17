@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "no-output-pipe",
+  "name": "No Output Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } }
+  ],
+  "edges": []
+}

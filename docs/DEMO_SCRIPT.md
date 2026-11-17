@@ -26,3 +26,9 @@ Use this before the canvas exists, and as a fallback clip for the "Kiro: PBT" sc
    `nodes.merge.upstreamErrors = ["hn"]`, and the output still has the arXiv items.
 4. Optional: `POST /api/pipes/validate` with a cycle to show the pre-run error that names
    the nodes in the loop.
+
+## Canvas slice (feature `002-haunted-canvas`): scenes 0:30–1:45
+
+1. **Open example (0:30–0:45)**: Open the web app at `http://localhost:5173`. "Graveyard Shift AI News" loads on the haunted canvas with 8 nodes. Click **Run** — fog rolls across the canvas while summoning, then each node lights up with its `✓ {count}` badge, ectoplasm flows along active edges, and up to 10 items appear in the **Output** region.
+2. **Edit & live preview (0:45–1:15)**: Select the **Top 10** (`limit`) node to inspect its 5-item node preview in the **Node settings** side panel. Change **Count** from `10` to `3` — the candle on **Run** flickers ("Changes not yet previewed") and after 600 ms of idle time, **Live preview** automatically re-runs the pipe and updates the output to 3 items.
+3. **Break a source → Cursed Tombstone → Exorcise (1:15–1:45)**: Select the **Hacker News** (`hn`) source node and change its URL to a broken endpoint (`https://hnrss.org/does-not-exist-404`). When the run completes, `hn` transforms into a cracked **Tombstone** card showing the 404 reason and hint, while the `arXiv` branch continues to flow (`partial` merge) so output items still arrive. Click **Exorcise** on the tombstone card — focus jumps directly to the offending **Url** field in the side panel with its hint displayed.

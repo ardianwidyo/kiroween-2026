@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "regex-lookaround-pipe",
+  "name": "Regex Lookaround Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    {
+      "id": "flt",
+      "type": "filter",
+      "config": {
+        "field": "title",
+        "op": "regex",
+        "value": "(?=AI)agent"
+      }
+    },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "flt" },
+    { "from": "flt", "to": "out" }
+  ]
+}

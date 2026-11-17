@@ -26,7 +26,34 @@ This repo is developed spec-first with [Kiro](https://kiro.dev) and
 See [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) for how each Kiro feature was used.
 
 ## Run locally
-_Instructions will be added as `apps/api` and `apps/web` are built._
+
+```bash
+# Terminal 1: engine API on :8000
+uv run fastapi dev apps/api/server/main.py
+
+# Terminal 2: web editor on :5173
+cd apps/web
+npm install
+npm run gen:types
+npm run dev
+```
+
+## Merge Gate
+
+```bash
+# Backend (apps/api)
+uv run ruff check apps/api
+uv run mypy apps/api
+uv run pytest
+
+# Frontend (apps/web)
+cd apps/web
+npm run gen:types -- --check
+npm run lint
+npm run typecheck
+npm test -- --coverage
+npm run e2e
+```
 
 ## License
 [MIT](LICENSE)

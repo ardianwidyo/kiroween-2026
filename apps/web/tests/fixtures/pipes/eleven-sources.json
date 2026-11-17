@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "eleven-sources-pipe",
+  "name": "Eleven Sources Pipe",
+  "nodes": [
+    { "id": "s1", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s2", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s3", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s4", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s5", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s6", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s7", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s8", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s9", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s10", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "s11", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "m", "type": "merge", "config": {} },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "s1", "to": "m" },
+    { "from": "s2", "to": "m" },
+    { "from": "s3", "to": "m" },
+    { "from": "s4", "to": "m" },
+    { "from": "s5", "to": "m" },
+    { "from": "s6", "to": "m" },
+    { "from": "s7", "to": "m" },
+    { "from": "s8", "to": "m" },
+    { "from": "s9", "to": "m" },
+    { "from": "s10", "to": "m" },
+    { "from": "s11", "to": "m" },
+    { "from": "m", "to": "out" }
+  ]
+}
