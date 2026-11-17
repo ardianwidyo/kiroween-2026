@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "cycle-pipe",
+  "name": "Cycle Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "m", "type": "merge", "config": {} },
+    { "id": "f", "type": "filter", "config": { "field": "title", "op": "contains", "value": "x" } },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "m" },
+    { "from": "f", "to": "m" },
+    { "from": "m", "to": "f" },
+    { "from": "f", "to": "out" }
+  ]
+}

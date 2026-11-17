@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "unknown-node-pipe",
+  "name": "Unknown Node Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "out" },
+    { "from": "ghost", "to": "out" }
+  ]
+}

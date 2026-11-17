@@ -1,0 +1,148 @@
+{
+  "output": [
+    {
+      "title": "Spectral Attention Mechanisms for Large Language Models",
+      "link": "https://arxiv.org/abs/2611.00001",
+      "published": "2026-11-17T02:00:00Z",
+      "summary": "Improving LLM throughput with spectral attention.",
+      "extra": { "source": "arxiv" }
+    }
+  ],
+  "nodes": {
+    "hn": {
+      "status": "error",
+      "count": 0,
+      "preview": [],
+      "error": {
+        "code": "http_status",
+        "message": "Source 'Hacker News' returned 404 Not Found",
+        "hint": "Check that the URL is spelled right and still exists."
+      },
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": [],
+      "durationMs": 140
+    },
+    "arxiv": {
+      "status": "success",
+      "count": 30,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": [],
+      "durationMs": 180
+    },
+    "merge": {
+      "status": "success",
+      "count": 30,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 1
+    },
+    "ai": {
+      "status": "success",
+      "count": 8,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 2
+    },
+    "unique": {
+      "status": "success",
+      "count": 8,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 1
+    },
+    "newest": {
+      "status": "success",
+      "count": 8,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 1
+    },
+    "top10": {
+      "status": "success",
+      "count": 1,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 1
+    },
+    "out": {
+      "status": "success",
+      "count": 1,
+      "preview": [
+        {
+          "title": "Spectral Attention Mechanisms for Large Language Models",
+          "link": "https://arxiv.org/abs/2611.00001",
+          "published": "2026-11-17T02:00:00Z",
+          "summary": "Improving LLM throughput with spectral attention.",
+          "extra": { "source": "arxiv" }
+        }
+      ],
+      "warnings": [],
+      "truncated": false,
+      "upstreamErrors": ["hn"],
+      "durationMs": 0
+    }
+  },
+  "durationMs": 326,
+  "startedAt": "2026-11-17T03:00:00Z"
+}

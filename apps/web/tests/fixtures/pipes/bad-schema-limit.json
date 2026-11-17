@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "bad-schema-limit-pipe",
+  "name": "Bad Schema Limit Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "lim", "type": "limit", "config": { "count": -1 } },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "lim" },
+    { "from": "lim", "to": "out" }
+  ]
+}

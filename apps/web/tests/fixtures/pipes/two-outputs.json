@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "two-outputs-pipe",
+  "name": "Two Outputs Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    { "id": "out1", "type": "output", "config": {} },
+    { "id": "out2", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "out1" },
+    { "from": "src", "to": "out2" }
+  ]
+}

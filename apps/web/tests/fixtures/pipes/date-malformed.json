@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "date-malformed-pipe",
+  "name": "Date Malformed Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    {
+      "id": "flt",
+      "type": "filter",
+      "config": {
+        "field": "published",
+        "op": "dateBetween",
+        "from": "last tuesday"
+      }
+    },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "flt" },
+    { "from": "flt", "to": "out" }
+  ]
+}

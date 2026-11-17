@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "date-from-after-to-pipe",
+  "name": "Date From After To Pipe",
+  "nodes": [
+    { "id": "src", "type": "source.feed", "config": { "url": "https://hnrss.org/frontpage" } },
+    {
+      "id": "flt",
+      "type": "filter",
+      "config": {
+        "field": "published",
+        "op": "dateBetween",
+        "from": "2026-11-17T00:00:00Z",
+        "to": "2026-11-10T00:00:00Z"
+      }
+    },
+    { "id": "out", "type": "output", "config": {} }
+  ],
+  "edges": [
+    { "from": "src", "to": "flt" },
+    { "from": "flt", "to": "out" }
+  ]
+}
