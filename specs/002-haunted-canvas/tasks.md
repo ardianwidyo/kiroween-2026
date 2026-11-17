@@ -40,7 +40,7 @@ tested on its own.
 
 **Purpose**: Kiro mirror, the Vite app, tooling, and the test harnesses.
 
-- [ ] T000 Mirror this feature to `.kiro/specs/haunted-canvas/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
+- [x] T000 Mirror this feature to `.kiro/specs/haunted-canvas/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
   - `requirements.md` in EARS format, derived from spec.md (FR-001–FR-035, SC-001–SC-009)
   - `design.md`, derived from plan.md, research.md, data-model.md, and contracts/. It includes the editor-op invariants as Correctness Properties
   - `tasks.md`, listing these tasks with requirement IDs
