@@ -433,7 +433,7 @@ tested on its own.
 - [X] T081 [P] Write the contract test `apps/web/tests/contract/parity.contract.test.ts`, which is skipped unless `PHANTOM_API_URL` is set. For every fixture in `apps/web/tests/fixtures/pipes/` and the 3 examples, the `{code,nodeId}` set from `runLocalChecks` must equal the one from `POST /api/pipes/validate`. The exception is `regex-lookaround.json`, which must show `invalid_regex` only on the service side (research R5). The test also checks that a live `POST /api/pipes/run` response passes `isRunResult`
 - [X] T082 [P] Write the live smoke test `apps/web/tests/e2e/live.spec.ts`, tagged `@live`: open an example → Run → the output count is > 0 within 15 s (SC-001)
 - [X] T083 Use the `origin` option that T027 already gives `replaceDocument` in `apps/web/src/editor/store.ts`: with `origin:"seance"`, nodes get the `.materialize` class for 400 ms (static under reduced motion). Add a unit test. This is the extension point for `seance-medium` in ui-contract.md
-- [ ] T084 Run the gate in `apps/web`:
+- [X] T084 Run the gate in `apps/web`:
   - `npm run gen:types -- --check`, `lint`, `typecheck`, and `test -- --coverage` (≥ 80% lines)
   - `npm run e2e`. **US6 is part of the gate** (Constitution IV): the gate fails unless `us6-keyboard-a11y.spec.ts` passes, including zero axe violations
   - check that the gzip size of the initial JS bundle is < 350 KB (`npx vite build`, then inspect `dist/assets`)
@@ -445,7 +445,7 @@ tested on its own.
 - [X] T086 [P] Update `.kiro/steering/tech.md`: add `@dagrejs/dagre`, `zundo`, Ajv 2020, `json-schema-to-typescript`, `@fontsource` Cinzel and Inter, and the Editor File envelope. Also update `.kiro/steering/structure.md`: the web tests live next to the code (`*.test.ts(x)`) or in `apps/web/tests/{property,contract,e2e}/`
 - [X] T087 [P] Update `docs/DEMO_SCRIPT.md` with a "Canvas slice (feature `002-haunted-canvas`)" section for scenes 0:30–1:45: open example → edit → live preview → break the source → Exorcise
 - [X] T088 [P] Add an entry to `docs/KIRO_USAGE.md` for the notable Kiro moments of this feature (spec mirror, steering `fileMatch` on `apps/web/**`, and any property test that caught a bug)
-- [ ] T089 Re-sync `.kiro/specs/haunted-canvas/tasks.md` with the finished checkboxes, and run `/speckit-converge`
+- [X] T089 Re-sync `.kiro/specs/haunted-canvas/tasks.md` with the finished checkboxes, and run `/speckit-converge`
 
 ---
 

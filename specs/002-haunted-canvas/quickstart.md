@@ -61,3 +61,21 @@ PHANTOM_API_URL=http://localhost:8000 npm run e2e -- --grep @live  # optional: l
 | Q14 | Narrow the window below 768 px | The palette and forms are hidden. Pan, zoom, Run, and Output still work | FR-035 |
 | Q15 | Press Run more than 20 times in a minute (or let the mocked E2E return 429) | A friendly "Too many summonings" message with a countdown. The canvas is unchanged and there is no retry storm | FR-025 |
 | Q16 | Record the 60-second demo sequence: open example → edit a node → see the preview → break a source → Exorcise | It fits in under 60 s | SC-009 |
+
+## Last verified
+
+Automated gate, run on 2026-11-17 from `apps/web` (API on :8000 for the live checks):
+
+| Check | Result |
+|---|---|
+| `npm run gen:types -- --check` | pass |
+| `npm run lint` / `npm run typecheck` | pass |
+| `npm test -- --coverage` | 95 tests pass, 87% lines (gate is 80%) |
+| `npm run e2e` | 8 of 8 specs pass, including US6 with zero axe violations |
+| `npm run test:contract` | 17 of 17 pass (local checks match `/api/pipes/validate`) |
+| `npm run e2e -- --grep @live` | pass |
+| Initial JS bundle | 208 KB gzip (limit 350 KB) |
+| Fonts and assets | listed with licenses in `apps/web/ASSETS.md` (OFL-1.1, own work) |
+
+Not yet done: the manual scenarios Q1–Q16 against the real API, and the timed Q16 run
+(SC-009, under 60 s). They stay under T085.
