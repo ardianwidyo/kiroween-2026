@@ -41,8 +41,8 @@ story can be implemented and tested on its own.
 
 **Purpose**: The Kiro mirror, dependencies, package skeletons, and test fixtures.
 
-- [ ] T001 Create branch `003-seance-medium` from `main` before anything else (the feature folder already exists; `git checkout -b 003-seance-medium`)
-- [ ] T002 Mirror this feature to `.kiro/specs/seance-medium/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
+- [x] T001 Create branch `003-seance-medium` from `main` before anything else (the feature folder already exists; `git checkout -b 003-seance-medium`)
+- [x] T002 Mirror this feature to `.kiro/specs/seance-medium/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
   - `requirements.md` in EARS format from spec.md (FR-001–FR-030 including FR-013a, FR-014a, FR-022a; SC-001–SC-008)
   - `design.md` from plan.md, research.md (R1–R10), data-model.md and contracts/, with a Correctness Properties section: "≤ 2 provider calls per summon", "every `pipe` outcome passes `validate_pipe` and the address check", "the address check accepts exactly the request URLs ∪ the catalog URLs", "a cancelled or stale summon never changes the canvas", "one undo after a summon restores the previous document"
   - `tasks.md` listing these tasks with requirement IDs
