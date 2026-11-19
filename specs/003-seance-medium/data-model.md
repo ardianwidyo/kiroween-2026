@@ -40,7 +40,8 @@ fallback (FR-022a).
 
 ## Medium Answer (the envelope the model returns)
 
-An `anyOf` of two shapes:
+A flat object `{kind, pipe, leftOut, reason}` with two meanings (the fields that do not belong
+to `kind` are ignored):
 
 - **Pipe:** `{ kind: "pipe", pipe: Pipe Document, leftOut: string[] }`
   - `leftOut` holds at most 5 notes of at most 200 characters each, about parts of the

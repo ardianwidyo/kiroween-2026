@@ -20,7 +20,7 @@ the run scheduler are reused.
   SDK retries are off (`max_retries=0`).
 - **Generation schema (`medium/generation_schema.py`).** A pure transform of
   `pipe.schema.json` into a structured-output schema, wrapped in an answer envelope.
-  `oneOf` becomes `anyOf`; unsupported keywords and the free-form `headers` map are
+  `oneOf` becomes `anyOf`; unsupported keywords and the free-form `extraPaths` map are
   removed. The engine validator stays the only judge.
 - **Prompt (`medium/prompt.py`).** One stable system block (rules, node digest generated
   from the schema, catalog, two worked examples), cached. The request is wrapped in

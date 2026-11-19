@@ -93,3 +93,28 @@ uv run --directory apps/api pytest -m live tests/live/test_reference_requests.py
 It runs 10 or more reference requests, including every example. Pass condition: at
 least 90% produce a `pipe` outcome within 2 attempts, and every requested address
 appears unchanged in the pipe.
+
+## Results (2026-11-18)
+
+Gate (run from this checkout):
+
+| Check | Result |
+|---|---|
+| `ruff check` / `ruff format --check` on `apps/api` | clean |
+| `mypy` on `engine/`, `medium/`, `server/` | clean; `mypy apps/api` also reports 417 errors, all in older test files and `sources/http.py` (identical with and without this feature's config change) |
+| `pytest` (API) | 413 passed, 27 live tests deselected; coverage of `medium/` 96% |
+| web `typecheck`, `eslint` | clean (Prettier warns about CRLF line endings in older files only) |
+| web unit + property tests | 175 passed; line coverage 88.0% |
+| `playwright test` | 23 passed, including every earlier editor test |
+
+Quickstart sections, run by hand against a local server:
+
+| Section | Outcome |
+|---|---|
+| 1 Automated gates | as above |
+| 2 Scripted retry | `invalid,valid` gave a pipe with `attempts: 2`; `invalid,invalid` gave `failed`, `attempts: 2`; `decline` gave `declined`, `attempts: 1` |
+| 3 Live Bedrock | **not run**: no AWS credentials in this environment. SC-001 (under 20 s), SC-002 (90% success) and SC-004 are still to be measured with `uv run pytest -m live apps/api/tests/live/test_reference_requests.py -s` and the `@live` Playwright test |
+| 4 Medium off | status `not_configured`; the example request returned its saved answer; a typed request returned 503 with the "away tonight" message |
+| 5 Limits | the 6th summon in a minute gave 429 with `retry-after: 60` and `retryAfterSeconds`; with a daily cap of 1 the second summon gave 503 `resting` and the status read `resting` |
+
+Also run: `uv run pytest -m live apps/api/tests/live/test_catalog_reachable.py`: all 25 catalog feeds answered with items (one, `hnrss.org/newest`, timed out once and passed on re-run).

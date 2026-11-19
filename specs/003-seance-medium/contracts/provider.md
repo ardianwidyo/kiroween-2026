@@ -73,14 +73,15 @@ class ProviderError(Exception):
 ## Answer envelope (what the model must return)
 
 ```json
-{ "kind": "pipe", "pipe": { "schemaVersion": 1, "...": "..." }, "leftOut": ["Sending email is not something a pipe can do."] }
+{ "kind": "pipe", "pipe": { "schemaVersion": 1, "...": "..." }, "leftOut": ["Sending email is not something a pipe can do."], "reason": "" }
 ```
 
 ```json
-{ "kind": "decline", "reason": "Name a feed address: no catalog feed covers knitting patterns." }
+{ "kind": "decline", "pipe": null, "leftOut": [], "reason": "Name a feed address: no catalog feed covers knitting patterns." }
 ```
 
-`medium/envelope.py` parses it. The parser is pure and never raises: any parse or
+The envelope is flat: the fields that do not belong to `kind` are ignored when parsing, and
+any other top-level key is unreadable. `medium/envelope.py` parses it. The parser is pure and never raises: any parse or
 shape problem gives one `unreadable_answer` problem.
 
 ## Generation schema derivation (`medium/generation_schema.py`)
@@ -88,15 +89,16 @@ shape problem gives one `unreadable_answer` problem.
 Input is `engine.validate.load_schema()`. The function is pure and deterministic, and
 a snapshot test pins its output.
 
-1. Inline the `$defs` the envelope needs, and keep `$ref`.
+1. Copy the schema's `$defs` into the envelope's `$defs` and add the pipe itself as
+   `$defs.Pipe`; references stay as `$ref`.
 2. Turn `oneOf` into `anyOf`.
 3. Remove `if`/`then`/`else`, `pattern`, `minLength`, `maxLength`, `minimum`,
    `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `minItems`, `maxItems`,
    `default`, `examples`, `$id` and `$schema`.
 4. Remove properties whose `additionalProperties` is not `false` (today that is only
-   the JSON source `headers`) and the `example` flag.
-5. Wrap the result in the envelope:
-   `anyOf[{kind: const "pipe", pipe, leftOut}, {kind: const "decline", reason}]`,
+   the JSON source `extraPaths`) and the `example` flag.
+5. Wrap the result in the flat envelope
+   `{kind: enum["pipe","decline"], pipe: anyOf[Pipe, null], leftOut: string[], reason: string}`,
    with `additionalProperties: false` and `required` set on every object.
 
 The engine validator is still the judge. The derived schema only guides decoding.

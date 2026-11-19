@@ -8,10 +8,9 @@ rationale, and the alternatives considered.
 **Decision**: Use the official Anthropic Python SDK.
 
 - Install `anthropic[bedrock]`.
-- Use its **Bedrock Mantle client** (`AnthropicBedrockMantle`; the async variant if
-  the installed SDK exports one, otherwise the sync client inside
-  `asyncio.to_thread`). Check the exact class name against the installed SDK during
-  implementation; don't guess it.
+- Use its **Bedrock Mantle client**. Confirmed in `anthropic` 2.10.0: `AsyncAnthropicBedrockMantle`
+  (async, used by the provider) and `AnthropicBedrockMantle` (sync); the legacy
+  `AnthropicBedrock` / `AsyncAnthropicBedrock` are the InvokeModel path and are not used.
 - Use the same SDK's `AsyncAnthropic` for the first-party fallback provider.
 - Region comes from `AWS_REGION`. Credentials come from the default AWS chain (task
   role on Cloud Run/App Runner, env vars locally).
@@ -37,8 +36,9 @@ rationale, and the alternatives considered.
 with a *generation schema* derived from `pipe.schema.json` at startup by
 `medium/generation_schema.py`.
 
-The answer is an **envelope**: `anyOf` of `{kind: "pipe", pipe, leftOut[]}` and
-`{kind: "decline", reason}`.
+The answer is a flat **envelope** `{kind, pipe, leftOut, reason}`: `kind` is `"pipe"` or
+`"decline"`, and the fields that do not belong to the kind are `null`, `[]` or `""`. A flat
+object is safer for constrained decoding than a root-level `anyOf`.
 
 The derivation is a pure, deterministic transform. It is unit-tested and pinned by a
 snapshot test:
@@ -47,7 +47,7 @@ snapshot test:
 |---|---|
 | `oneOf` | `anyOf` |
 | `minLength`, `maxLength`, `minimum`, `maximum`, `minItems`, `maxItems`, `pattern`, `if`/`then` | removed |
-| JSON source `headers` (a free-form map, not expressible) | removed; the medium never sets headers |
+| JSON source `extraPaths` (a free-form map, not expressible) | removed; the medium never sets it |
 | `example` flag | removed |
 
 Every constraint that is removed still applies, because the **engine's

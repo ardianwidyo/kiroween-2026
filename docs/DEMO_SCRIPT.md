@@ -32,3 +32,13 @@ Use this before the canvas exists, and as a fallback clip for the "Kiro: PBT" sc
 1. **Open example (0:30–0:45)**: Open the web app at `http://localhost:5173`. "Graveyard Shift AI News" loads on the haunted canvas with 8 nodes. Click **Run** — fog rolls across the canvas while summoning, then each node lights up with its `✓ {count}` badge, ectoplasm flows along active edges, and up to 10 items appear in the **Output** region.
 2. **Edit & live preview (0:45–1:15)**: Select the **Top 10** (`limit`) node to inspect its 5-item node preview in the **Node settings** side panel. Change **Count** from `10` to `3` — the candle on **Run** flickers ("Changes not yet previewed") and after 600 ms of idle time, **Live preview** automatically re-runs the pipe and updates the output to 3 items.
 3. **Break a source → Cursed Tombstone → Exorcise (1:15–1:45)**: Select the **Hacker News** (`hn`) source node and change its URL to a broken endpoint (`https://hnrss.org/does-not-exist-404`). When the run completes, `hn` transforms into a cracked **Tombstone** card showing the 404 reason and hint, while the `arXiv` branch continues to flow (`partial` merge) so output items still arrive. Click **Exorcise** on the tombstone card — focus jumps directly to the offending **Url** field in the side panel with its hint displayed.
+
+## Séance slice (feature `003-seance-medium`): scene 0:30–1:15
+
+1. **Summon (0:30–0:50)**: In the séance box choose the first example chip ("Merge tech news from Hacker News and arXiv AI…") or type the same request, then press **Summon** (Ctrl/Cmd+Enter works too). A "Summoning…" indicator shows while the canvas stays put.
+2. **Materialize (0:50–1:05)**: The nodes fade onto the canvas — two sources, merge, filter, dedupe, sort, limit, output — each source tagged **from the catalog**, and the caption shows the pipe's name and description. The pipe runs by itself, so every node lights up with its item count.
+3. **Possess (1:05–1:15)**: Change the filter word and watch the preview update. Press Ctrl+Z to show that the whole summon is one undo step.
+
+**If the medium is resting or unreachable** (daily cap reached, or Bedrock fails mid-take): the example chips still work. They summon a pre-checked **saved answer**, labelled "Saved answer". Say so on camera instead of retrying. Typed requests show "The medium is away tonight…" with a pointer to the examples.
+
+**Before recording**: run `uv run pytest -m live apps/api/tests/live/test_catalog_reachable.py` to confirm every catalog feed still answers, and do one full summon to warm the cache.
