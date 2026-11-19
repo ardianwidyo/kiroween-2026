@@ -3,6 +3,7 @@ import { CATALOG } from '../../pipe/catalog';
 import { runLocalChecks } from '../../pipe/checks';
 import { fieldMeta, validateNode } from '../../pipe/schema';
 import { useEditorStore } from '../../editor/store';
+import { selectIsCatalogNode, useMediumStore } from '../../medium/store';
 import { nodeDisplayStatus } from '../../run/display';
 import { selectIsStale, useRunStore } from '../../run/store';
 import { ConnectionsSection } from './ConnectionsSection';
@@ -18,6 +19,7 @@ import { PreviewList } from './PreviewList';
 
 export function SidePanel() {
   const pipe = useEditorStore((s) => s.pipe);
+  const catalogMarks = useMediumStore((s) => s.catalog);
   const selection = useEditorStore((s) => s.selection);
   const previewRevision = useEditorStore((s) => s.previewRevision);
   const focusedFieldRequest = useEditorStore((s) => s.focusedFieldRequest);
@@ -167,6 +169,12 @@ export function SidePanel() {
         >
           {display.badge}
         </div>
+        {selectIsCatalogNode(catalogMarks, selectedNode.id) && (
+          <p data-testid="catalog-note" className="text-[11px] text-pumpkin">
+            This address was chosen by the medium from the catalog. Check that it is the feed you
+            want.
+          </p>
+        )}
       </div>
 
       <form

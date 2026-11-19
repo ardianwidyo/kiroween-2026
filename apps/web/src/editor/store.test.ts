@@ -123,3 +123,61 @@ describe('selectHasWorkToLose', () => {
     );
   });
 });
+
+describe('summonDocument', () => {
+  const summoned = graveyard as unknown as Pipe;
+
+  beforeEach(() => {
+    const empty = createEmptyPipe();
+    useEditorStore.getState().replaceDocument({ pipe: empty, layout: autoLayout(empty) });
+  });
+
+  it('shows the summoned pipe as a seance origin and bumps the revisions and token', () => {
+    const s0 = useEditorStore.getState();
+
+    s0.summonDocument({ pipe: summoned });
+
+    const s1 = useEditorStore.getState();
+    expect(s1.pipe.id).toBe('graveyard-shift-ai-news');
+    expect(s1.lastOrigin).toBe('seance');
+    expect(s1.materializeToken).toBe(s0.materializeToken + 1);
+    expect(s1.revision).toBe(s0.revision + 1);
+    expect(s1.previewRevision).toBe(s0.previewRevision + 1);
+    expect(s1.dirtySinceLoad).toBe(true);
+    expect(s1.selection).toBeNull();
+    expect(Object.keys(s1.layout).sort()).toEqual(summoned.nodes.map((n) => n.id).sort());
+  });
+
+  it('does not clear the undo history: one undo restores the previous document exactly', () => {
+    const before = useEditorStore.getState();
+    const previous = { pipe: before.pipe, layout: before.layout };
+
+    before.summonDocument({ pipe: summoned });
+    expect(useEditorStore.temporal.getState().pastStates).toHaveLength(1);
+
+    useEditorStore.getState().undo();
+    const undone = useEditorStore.getState();
+    expect({ pipe: undone.pipe, layout: undone.layout }).toEqual(previous);
+
+    useEditorStore.getState().redo();
+    expect(useEditorStore.getState().pipe.id).toBe('graveyard-shift-ai-news');
+  });
+
+  it('keeps earlier edits in the history', () => {
+    const s0 = useEditorStore.getState();
+    s0.commit({ pipe: { ...s0.pipe, name: 'Edited' }, layout: s0.layout }, { pipeChanged: true });
+
+    useEditorStore.getState().summonDocument({ pipe: summoned });
+    useEditorStore.getState().undo();
+
+    expect(useEditorStore.getState().pipe.name).toBe('Edited');
+  });
+
+  it('copies the pipe instead of keeping the caller object', () => {
+    const copy = structuredClone(summoned);
+
+    useEditorStore.getState().summonDocument({ pipe: copy });
+
+    expect(useEditorStore.getState().pipe).not.toBe(copy);
+  });
+});

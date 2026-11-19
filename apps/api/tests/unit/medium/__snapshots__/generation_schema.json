@@ -1,0 +1,700 @@
+{
+  "$defs": {
+    "CopyOp": {
+      "additionalProperties": false,
+      "properties": {
+        "copy": {
+          "additionalProperties": false,
+          "description": "Copies a field to a new name, keeping the original.",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/FieldName"
+            },
+            "to": {
+              "$ref": "#/$defs/FieldName"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "copy"
+      ],
+      "type": "object"
+    },
+    "DedupeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/FieldName"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "type": "object"
+    },
+    "DedupeNode": {
+      "additionalProperties": false,
+      "description": "Removes items whose value for a field was already seen, keeping the first. Exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/DedupeConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "dedupe"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "description": "Items flow from node 'from' into node 'to'.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "to": {
+          "$ref": "#/$defs/NodeId"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "FieldMap": {
+      "additionalProperties": false,
+      "description": "Where each standard item field comes from in the source record. Omitted entries use the same-named key or column.",
+      "properties": {
+        "link": {
+          "description": "Key or column holding the link.",
+          "type": "string"
+        },
+        "published": {
+          "description": "Key or column holding the published date.",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Key or column holding the summary.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Key or column holding the title.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "FieldName": {
+      "description": "Name of an item field: title, link, published, summary, or any extra field.",
+      "type": "string"
+    },
+    "FilterConfig": {
+      "additionalProperties": false,
+      "description": "Keeps items matching one rule on one field. Items missing the field never match.",
+      "properties": {
+        "caseSensitive": {
+          "description": "Match upper and lower case differently.",
+          "type": "boolean"
+        },
+        "field": {
+          "$ref": "#/$defs/FieldName"
+        },
+        "from": {
+          "description": "dateBetween only: inclusive start, an ISO 8601 date-time or a relative duration such as '-P3D' (3 days before the run).",
+          "type": "string"
+        },
+        "negate": {
+          "description": "Keep the items that do NOT match.",
+          "type": "boolean"
+        },
+        "op": {
+          "description": "contains: text contains value (case-insensitive by default). regex: RE2 pattern matches anywhere (no backreferences or lookaround). dateBetween: the field's date lies between from and to.",
+          "enum": [
+            "contains",
+            "regex",
+            "dateBetween"
+          ]
+        },
+        "to": {
+          "description": "dateBetween only: inclusive end, same formats as 'from'.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Text or pattern. Required for contains and regex.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "type": "object"
+    },
+    "FilterNode": {
+      "additionalProperties": false,
+      "description": "Keeps only the items matching a rule. Exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/FilterConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "filter"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "LimitConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "description": "Number of items to keep from the start of the list.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "type": "object"
+    },
+    "LimitNode": {
+      "additionalProperties": false,
+      "description": "Keeps only the first N items. Exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/LimitConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "limit"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "MapConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "ops": {
+          "description": "Operations applied in order to every item.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RenameOp"
+              },
+              {
+                "$ref": "#/$defs/CopyOp"
+              },
+              {
+                "$ref": "#/$defs/SetOp"
+              },
+              {
+                "$ref": "#/$defs/RemoveOp"
+              }
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ops"
+      ],
+      "type": "object"
+    },
+    "MapNode": {
+      "additionalProperties": false,
+      "description": "Renames, copies, sets or removes fields on every item. Exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/MapConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "map"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "MergeConfig": {
+      "additionalProperties": false,
+      "description": "No settings.",
+      "required": [],
+      "type": "object"
+    },
+    "MergeNode": {
+      "additionalProperties": false,
+      "description": "Combines the items of two or more inputs, in input order, without removing duplicates.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/MergeConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "merge"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "NodeId": {
+      "description": "Unique node name inside the pipe: starts with a letter, then letters, digits, underscore or hyphen, at most 40 characters.",
+      "type": "string"
+    },
+    "NodeLabel": {
+      "description": "Optional display name shown to users and in error messages.",
+      "type": "string"
+    },
+    "OutputConfig": {
+      "additionalProperties": false,
+      "description": "No settings.",
+      "required": [],
+      "type": "object"
+    },
+    "OutputNode": {
+      "additionalProperties": false,
+      "description": "The result of the pipe. A pipe has exactly one output node, with exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/OutputConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "output"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "Pipe": {
+      "additionalProperties": false,
+      "description": "A Phantom Pipes pipe: a directed acyclic graph of nodes. Source nodes fetch items from the web, operator nodes transform item lists, and exactly one output node returns the final list. Edges point from the node that produces items to the node that consumes them.",
+      "properties": {
+        "description": {
+          "description": "One or two sentences about what the pipe does.",
+          "type": "string"
+        },
+        "edges": {
+          "description": "Connections between nodes. The order of edges into a merge node is the order of its inputs.",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          },
+          "type": "array"
+        },
+        "id": {
+          "description": "URL-safe slug: lowercase letters, digits and hyphens, at most 64 characters.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Short human-readable name of the pipe.",
+          "type": "string"
+        },
+        "nodes": {
+          "description": "All nodes of the pipe. Node ids must be unique.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceFeedNode"
+              },
+              {
+                "$ref": "#/$defs/SourceJsonNode"
+              },
+              {
+                "$ref": "#/$defs/SourceCsvNode"
+              },
+              {
+                "$ref": "#/$defs/FilterNode"
+              },
+              {
+                "$ref": "#/$defs/SortNode"
+              },
+              {
+                "$ref": "#/$defs/DedupeNode"
+              },
+              {
+                "$ref": "#/$defs/LimitNode"
+              },
+              {
+                "$ref": "#/$defs/MapNode"
+              },
+              {
+                "$ref": "#/$defs/MergeNode"
+              },
+              {
+                "$ref": "#/$defs/OutputNode"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "schemaVersion": {
+          "const": 1,
+          "description": "Format version. Always 1."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "nodes",
+        "edges"
+      ],
+      "title": "Pipe",
+      "type": "object"
+    },
+    "RemoveOp": {
+      "additionalProperties": false,
+      "properties": {
+        "remove": {
+          "additionalProperties": false,
+          "description": "Removes a field.",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/FieldName"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "remove"
+      ],
+      "type": "object"
+    },
+    "RenameOp": {
+      "additionalProperties": false,
+      "properties": {
+        "rename": {
+          "additionalProperties": false,
+          "description": "Moves a field to a new name.",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/FieldName"
+            },
+            "to": {
+              "$ref": "#/$defs/FieldName"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "rename"
+      ],
+      "type": "object"
+    },
+    "SetOp": {
+      "additionalProperties": false,
+      "properties": {
+        "set": {
+          "additionalProperties": false,
+          "description": "Sets a field to a fixed value on every item.",
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/FieldName"
+            },
+            "value": {
+              "description": "The fixed value.",
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "value"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "set"
+      ],
+      "type": "object"
+    },
+    "SortConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "description": "asc: smallest or oldest first. desc: largest or newest first.",
+          "enum": [
+            "asc",
+            "desc"
+          ]
+        },
+        "field": {
+          "$ref": "#/$defs/FieldName"
+        }
+      },
+      "required": [
+        "field",
+        "direction"
+      ],
+      "type": "object"
+    },
+    "SortNode": {
+      "additionalProperties": false,
+      "description": "Orders items by one field. Items missing the field go last. Exactly one input.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/SortConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "sort"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "SourceCsvConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "delimiter": {
+          "description": "Single-character column separator.",
+          "type": "string"
+        },
+        "fields": {
+          "$ref": "#/$defs/FieldMap"
+        },
+        "url": {
+          "$ref": "#/$defs/Url"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "SourceCsvNode": {
+      "additionalProperties": false,
+      "description": "Fetches a CSV file with a header row and turns each row into an item. Has no inputs.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/SourceCsvConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "source.csv"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "SourceFeedConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/Url"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "SourceFeedNode": {
+      "additionalProperties": false,
+      "description": "Fetches an RSS or Atom feed. Has no inputs.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/SourceFeedConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "source.feed"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "SourceJsonConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "$ref": "#/$defs/FieldMap"
+        },
+        "itemsPath": {
+          "description": "Dotted path to the array of records, for example 'data.items'. Omit when the document itself is the array.",
+          "type": "string"
+        },
+        "url": {
+          "$ref": "#/$defs/Url"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
+    },
+    "SourceJsonNode": {
+      "additionalProperties": false,
+      "description": "Fetches a JSON document and turns an array in it into items. Has no inputs.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/SourceJsonConfig"
+        },
+        "id": {
+          "$ref": "#/$defs/NodeId"
+        },
+        "label": {
+          "$ref": "#/$defs/NodeLabel"
+        },
+        "type": {
+          "const": "source.json"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "config"
+      ],
+      "type": "object"
+    },
+    "Url": {
+      "description": "Public http or https address. Private, local and internal addresses are refused when the pipe runs.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Either a pipe, or a decline when the request is not something a pipe can do.",
+  "properties": {
+    "kind": {
+      "enum": [
+        "pipe",
+        "decline"
+      ]
+    },
+    "leftOut": {
+      "description": "Parts of the request that could not be built (at most 5 short notes).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pipe": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pipe"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The pipe when kind is 'pipe'; null when kind is 'decline'."
+    },
+    "reason": {
+      "description": "When kind is 'decline': a short plain-language reason. Otherwise empty.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "pipe",
+    "leftOut",
+    "reason"
+  ],
+  "type": "object"
+}

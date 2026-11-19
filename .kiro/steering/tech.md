@@ -38,6 +38,16 @@ inclusion: always
   `apps/api/medium/`, implementations for Amazon Bedrock and one fallback provider.
   Output MUST be validated against the pipeline JSON schema before use; on failure,
   retry once with the validation error, then show a friendly error.
+  - SDK: `anthropic[bedrock]`. The Bedrock Mantle client is the default provider; the
+    same SDK's first-party client is the fallback provider. A `scripted` provider
+    serves tests.
+  - Default model: `anthropic.claude-opus-5-5` at effort `low`
+    (`PHANTOM_MEDIUM_MODEL` / `PHANTOM_MEDIUM_EFFORT`).
+  - Structured outputs use a generation schema derived from `pipe.schema.json`.
+  - SDK retries are off, so a summon makes at most 2 calls.
+  - Limits: 5 summons per minute per visitor, plus an in-memory daily cap.
+  - Saved answers for the example requests cover the times the medium is unavailable.
+  - See `specs/003-seance-medium/research.md`.
 
 ## Pipeline JSON (shared contract)
 - Schema file: `packages/pipe-schema/pipe.schema.json` (JSON Schema 2020-12).

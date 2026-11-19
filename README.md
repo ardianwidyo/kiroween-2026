@@ -38,6 +38,25 @@ npm run gen:types
 npm run dev
 ```
 
+## Séance medium (plain English → pipe)
+
+Type what you want in the séance box and press **Summon**. The medium asks an AI for a pipe,
+checks it against the pipe schema and the engine's rules (retrying once with the problems it
+found), and only then lets it onto the canvas. Feed addresses you write are used as written;
+anything else comes from a vetted feed catalog.
+
+```bash
+# Live summoning on Amazon Bedrock (default provider): needs AWS credentials and a region
+export AWS_REGION=us-east-1
+uv run fastapi dev apps/api/server/main.py
+
+# No AI available? The example requests still summon from saved answers:
+PHANTOM_MEDIUM_PROVIDER=off uv run fastapi dev apps/api/server/main.py
+```
+
+All settings are listed in [`.env.example`](.env.example). Live tests that call a real AI are
+opt-in and billed: `uv run pytest -m live`.
+
 ## Merge Gate
 
 ```bash

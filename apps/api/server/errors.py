@@ -76,8 +76,23 @@ async def _handle_http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
     return _generic(exc.status_code)
 
 
-async def _handle_rate_limit(_: Request, __: RateLimitExceeded) -> JSONResponse:
-    return _generic(429)
+DEFAULT_RETRY_AFTER_SECONDS = 60
+
+
+def _retry_after_seconds(exc: RateLimitExceeded) -> int:
+    """Roughly when to try again: the length of the limit window (``5/minute`` -> 60)."""
+    item = getattr(getattr(exc, "limit", None), "limit", None)
+    try:
+        return max(1, int(item.get_expiry()))  # type: ignore[union-attr]
+    except (AttributeError, TypeError, ValueError):
+        return DEFAULT_RETRY_AFTER_SECONDS
+
+
+async def _handle_rate_limit(_: Request, exc: RateLimitExceeded) -> JSONResponse:
+    seconds = _retry_after_seconds(exc)
+    response = error_response(429, "rate_limited", _MESSAGES[429], {"retryAfterSeconds": seconds})
+    response.headers["Retry-After"] = str(seconds)
+    return response
 
 
 async def _handle_unexpected(request: Request, exc: Exception) -> JSONResponse:

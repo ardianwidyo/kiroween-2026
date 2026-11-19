@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ai-tech-news",
+    "request": "Merge tech news from Hacker News and arXiv AI, keep only items mentioning AI, remove duplicates, newest first, top 10.",
+    "answer": {
+      "kind": "pipe",
+      "pipe": {
+        "schemaVersion": 1,
+        "id": "ai-tech-news",
+        "name": "AI Tech News",
+        "description": "The ten newest AI stories from Hacker News and arXiv, without duplicates.",
+        "nodes": [
+          {
+            "id": "hn",
+            "type": "source.feed",
+            "label": "Hacker News",
+            "config": {
+              "url": "https://hnrss.org/frontpage"
+            }
+          },
+          {
+            "id": "arxiv",
+            "type": "source.feed",
+            "label": "arXiv cs.AI",
+            "config": {
+              "url": "https://rss.arxiv.org/atom/cs.AI"
+            }
+          },
+          {
+            "id": "merge",
+            "type": "merge",
+            "label": "Gather the spirits",
+            "config": {}
+          },
+          {
+            "id": "ai",
+            "type": "filter",
+            "label": "Mentions AI",
+            "config": {
+              "field": "title",
+              "op": "regex",
+              "value": "\b(AI|LLM|agents?)\b"
+            }
+          },
+          {
+            "id": "unique",
+            "type": "dedupe",
+            "label": "One of each",
+            "config": {
+              "field": "link"
+            }
+          },
+          {
+            "id": "newest",
+            "type": "sort",
+            "label": "Newest first",
+            "config": {
+              "field": "published",
+              "direction": "desc"
+            }
+          },
+          {
+            "id": "top10",
+            "type": "limit",
+            "label": "Top 10",
+            "config": {
+              "count": 10
+            }
+          },
+          {
+            "id": "out",
+            "type": "output",
+            "label": "Resurrection",
+            "config": {}
+          }
+        ],
+        "edges": [
+          {
+            "from": "hn",
+            "to": "merge"
+          },
+          {
+            "from": "arxiv",
+            "to": "merge"
+          },
+          {
+            "from": "merge",
+            "to": "ai"
+          },
+          {
+            "from": "ai",
+            "to": "unique"
+          },
+          {
+            "from": "unique",
+            "to": "newest"
+          },
+          {
+            "from": "newest",
+            "to": "top10"
+          },
+          {
+            "from": "top10",
+            "to": "out"
+          }
+        ]
+      },
+      "leftOut": [],
+      "reason": ""
+    }
+  },
+  {
+    "id": "quake-watch",
+    "request": "Show the 5 most recent significant earthquakes from this week, newest first.",
+    "answer": {
+      "kind": "pipe",
+      "pipe": {
+        "schemaVersion": 1,
+        "id": "quake-watch",
+        "name": "Significant Quakes",
+        "description": "The five newest significant earthquakes of the past week.",
+        "nodes": [
+          {
+            "id": "quakes",
+            "type": "source.json",
+            "label": "Significant quakes",
+            "config": {
+              "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_week.geojson",
+              "itemsPath": "features",
+              "fields": {
+                "title": "properties.title",
+                "link": "properties.url",
+                "published": "properties.time"
+              }
+            }
+          },
+          {
+            "id": "newest",
+            "type": "sort",
+            "label": "Newest first",
+            "config": {
+              "field": "published",
+              "direction": "desc"
+            }
+          },
+          {
+            "id": "top",
+            "type": "limit",
+            "label": "Top 5",
+            "config": {
+              "count": 5
+            }
+          },
+          {
+            "id": "out",
+            "type": "output",
+            "label": "Resurrection",
+            "config": {}
+          }
+        ],
+        "edges": [
+          {
+            "from": "quakes",
+            "to": "newest"
+          },
+          {
+            "from": "newest",
+            "to": "top"
+          },
+          {
+            "from": "top",
+            "to": "out"
+          }
+        ]
+      },
+      "leftOut": [],
+      "reason": ""
+    }
+  },
+  {
+    "id": "science-digest",
+    "request": "Combine Ars Technica science and Phys.org, remove duplicates, newest first, top 8.",
+    "answer": {
+      "kind": "pipe",
+      "pipe": {
+        "schemaVersion": 1,
+        "id": "science-digest",
+        "name": "Science Digest",
+        "description": "The eight newest science stories from Ars Technica and Phys.org, without duplicates.",
+        "nodes": [
+          {
+            "id": "ars",
+            "type": "source.feed",
+            "label": "Ars Technica science",
+            "config": {
+              "url": "https://feeds.arstechnica.com/arstechnica/science"
+            }
+          },
+          {
+            "id": "phys",
+            "type": "source.feed",
+            "label": "Phys.org",
+            "config": {
+              "url": "https://phys.org/rss-feed/"
+            }
+          },
+          {
+            "id": "merge",
+            "type": "merge",
+            "label": "Gather the spirits",
+            "config": {}
+          },
+          {
+            "id": "unique",
+            "type": "dedupe",
+            "label": "One of each",
+            "config": {
+              "field": "link"
+            }
+          },
+          {
+            "id": "newest",
+            "type": "sort",
+            "label": "Newest first",
+            "config": {
+              "field": "published",
+              "direction": "desc"
+            }
+          },
+          {
+            "id": "top",
+            "type": "limit",
+            "label": "Top 8",
+            "config": {
+              "count": 8
+            }
+          },
+          {
+            "id": "out",
+            "type": "output",
+            "label": "Resurrection",
+            "config": {}
+          }
+        ],
+        "edges": [
+          {
+            "from": "ars",
+            "to": "merge"
+          },
+          {
+            "from": "phys",
+            "to": "merge"
+          },
+          {
+            "from": "merge",
+            "to": "unique"
+          },
+          {
+            "from": "unique",
+            "to": "newest"
+          },
+          {
+            "from": "newest",
+            "to": "top"
+          },
+          {
+            "from": "top",
+            "to": "out"
+          }
+        ]
+      },
+      "leftOut": [],
+      "reason": ""
+    }
+  },
+  {
+    "id": "mars-watch",
+    "request": "Space news from Space.com and SpaceNews that mention Mars, newest first, top 5.",
+    "answer": {
+      "kind": "pipe",
+      "pipe": {
+        "schemaVersion": 1,
+        "id": "mars-watch",
+        "name": "Mars Watch",
+        "description": "The five newest space stories about Mars from Space.com and SpaceNews.",
+        "nodes": [
+          {
+            "id": "space",
+            "type": "source.feed",
+            "label": "Space.com",
+            "config": {
+              "url": "https://www.space.com/feeds/all"
+            }
+          },
+          {
+            "id": "news",
+            "type": "source.feed",
+            "label": "SpaceNews",
+            "config": {
+              "url": "https://spacenews.com/feed/"
+            }
+          },
+          {
+            "id": "merge",
+            "type": "merge",
+            "label": "Gather the spirits",
+            "config": {}
+          },
+          {
+            "id": "mars",
+            "type": "filter",
+            "label": "Mentions Mars",
+            "config": {
+              "field": "title",
+              "op": "contains",
+              "value": "Mars"
+            }
+          },
+          {
+            "id": "newest",
+            "type": "sort",
+            "label": "Newest first",
+            "config": {
+              "field": "published",
+              "direction": "desc"
+            }
+          },
+          {
+            "id": "top",
+            "type": "limit",
+            "label": "Top 5",
+            "config": {
+              "count": 5
+            }
+          },
+          {
+            "id": "out",
+            "type": "output",
+            "label": "Resurrection",
+            "config": {}
+          }
+        ],
+        "edges": [
+          {
+            "from": "space",
+            "to": "merge"
+          },
+          {
+            "from": "news",
+            "to": "merge"
+          },
+          {
+            "from": "merge",
+            "to": "mars"
+          },
+          {
+            "from": "mars",
+            "to": "newest"
+          },
+          {
+            "from": "newest",
+            "to": "top"
+          },
+          {
+            "from": "top",
+            "to": "out"
+          }
+        ]
+      },
+      "leftOut": [],
+      "reason": ""
+    }
+  }
+]

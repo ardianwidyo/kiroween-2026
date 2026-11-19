@@ -16,6 +16,8 @@ export interface PipeNodeData extends Record<string, unknown> {
   readonly truncated: boolean;
   readonly stale: boolean;
   readonly materialize: boolean;
+  /** True for a source whose address the medium chose from the feed catalog. */
+  readonly fromCatalog?: boolean;
   readonly error?: NodeError;
   readonly issueCode?: string;
   readonly issuePath?: string;
@@ -38,9 +40,12 @@ export function PipeNodeCard({
   const displayName = data.label?.trim() || data.nodeId;
   const typeTitle = catalogEntry.title;
   const hasCount = data.count !== undefined;
-  const ariaLabel = hasCount
+  const baseLabel = hasCount
     ? `${displayName} — ${typeTitle}, ${data.displayStatus}, ${data.count} items`
     : `${displayName} — ${typeTitle}, ${data.displayStatus}`;
+  const ariaLabel = data.fromCatalog
+    ? `${baseLabel}, address chosen by the medium from the catalog`
+    : baseLabel;
 
   const showInputHandle = catalogEntry.inputs.max !== 0;
   const showOutputHandle = data.nodeType !== 'output';
@@ -116,6 +121,14 @@ export function PipeNodeCard({
           <span aria-hidden="true">{KIND_ICONS[catalogEntry.kind] ?? '👻'}</span>
           <span className="truncate">{typeTitle}</span>
         </span>
+        {data.fromCatalog && (
+          <span
+            data-testid={`catalog-tag-${data.nodeId}`}
+            className="text-[10px] px-1 rounded bg-surface text-mist border border-mist/40 shrink-0"
+          >
+            from the catalog
+          </span>
+        )}
         {data.truncated && (
           <span className="text-[10px] px-1 rounded bg-surface text-pumpkin shrink-0">
             truncated

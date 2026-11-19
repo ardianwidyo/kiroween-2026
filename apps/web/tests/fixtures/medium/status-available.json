@@ -1,0 +1,12 @@
+{
+  "available": true,
+  "reason": null,
+  "provider": "bedrock",
+  "maxRequestLength": 1000,
+  "examples": [
+    {
+      "id": "ai-tech-news",
+      "request": "Merge tech news from Hacker News and arXiv AI, keep only items mentioning AI, remove duplicates, newest first, top 10."
+    }
+  ]
+}
