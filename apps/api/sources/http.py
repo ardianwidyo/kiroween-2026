@@ -53,7 +53,8 @@ class FetchContext:
     """What a source fetcher needs: an HTTP client, a DNS resolver, and a fetch limiter."""
 
     client: httpx.AsyncClient
-    resolver: Resolver = None  # type: ignore[assignment]  (set in __post_init__)
+    # Filled in by __post_init__ when left as None.
+    resolver: Resolver = None  # type: ignore[assignment]
     limiter: asyncio.Semaphore = field(
         default_factory=lambda: asyncio.Semaphore(MAX_CONCURRENT_FETCHES)
     )

@@ -31,10 +31,25 @@ python_version = "3.12"
 mypy_path = "apps/api"
 explicit_package_bases = true
 ignore_missing_imports = true
+warn_redundant_casts = true
 
+# Strict for the engine and the medium only. These are the flags `--strict` turns on, listed
+# one by one: a `strict = true` inside a per-module section leaks onto every module, and then
+# the older tests (which are not annotated) fail the gate.
 [[tool.mypy.overrides]]
 module = ["engine.*", "medium.*"]
-strict = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+warn_unused_ignores = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+extra_checks = true
 
 [[tool.mypy.overrides]]
 module = ["engine.schema_models"]
