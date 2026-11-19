@@ -15,3 +15,21 @@ test(
     }).toPass({ timeout: 15000 });
   },
 );
+
+test(
+  'live smoke: summon the demo request -> previews on the nodes within 20s',
+  { tag: '@live' },
+  async ({ page }) => {
+    const demo =
+      'Merge tech news from Hacker News and arXiv AI, keep only items mentioning AI, remove duplicates, newest first, top 10.';
+    await page.goto('/');
+    await page.getByTestId('seance-input').fill(demo);
+
+    await page.getByTestId('seance-summon').click();
+
+    await expect(page.getByTestId('seance-caption')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('pipe-node-card-out')).toHaveAttribute('aria-label', /items/, {
+      timeout: 20000,
+    });
+  },
+);

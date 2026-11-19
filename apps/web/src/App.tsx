@@ -10,6 +10,8 @@ import { ServiceBanner } from './components/ServiceBanner';
 import { TopBar } from './components/TopBar';
 import { isStorageAvailable, loadDraft } from './editor/draft';
 import { startDraftAutosave, useEditorStore } from './editor/store';
+import { startCatalogMarkSync } from './medium/store';
+import { SeanceBox } from './components/SeanceBox';
 import { startScheduler } from './run/scheduler';
 import { useNarrowScreen } from './theme/useNarrowScreen';
 
@@ -57,9 +59,11 @@ export function App() {
   useEffect(() => {
     const disposeScheduler = startScheduler();
     const disposeAutosave = startDraftAutosave(500);
+    const disposeCatalogMarks = startCatalogMarkSync();
     return () => {
       disposeScheduler();
       disposeAutosave();
+      disposeCatalogMarks();
     };
   }, []);
 
@@ -77,6 +81,7 @@ export function App() {
           </div>
         )}
         <ServiceBanner />
+        {!narrowScreen && <SeanceBox />}
         <div className="flex-1 flex overflow-hidden">
           {!narrowScreen && <Palette />}
           <main className="flex-1 flex flex-col overflow-hidden">

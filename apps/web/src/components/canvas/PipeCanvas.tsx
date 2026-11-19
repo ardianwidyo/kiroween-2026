@@ -9,11 +9,12 @@ import {
   type Node,
   type NodeChange,
 } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { autoLayout } from '../../editor/layout';
 import { handleEditorKeyDown } from '../../editor/keyboard';
 import { canConnect } from '../../editor/ops';
 import { useEditorStore } from '../../editor/store';
+import { selectIsCatalogNode, useMediumStore } from '../../medium/store';
 import { CATALOG } from '../../pipe/catalog';
 import { runLocalChecks } from '../../pipe/checks';
 import type { NodeType } from '../../pipe/schema';
@@ -39,6 +40,10 @@ export interface PipeCanvasProps {
 
 function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
   const { screenToFlowPosition } = useReactFlow();
+  // React Flow forgets a node's measured size whenever its node object is rebuilt, and only
+  // measures again when the element resizes. Remembering the sizes and passing them back keeps
+  // nodes from staying hidden when a rebuild lands just after a measurement.
+  const measuredRef = useRef(new Map<string, { width: number; height: number }>());
   const pipe = useEditorStore((s) => s.pipe);
   const layout = useEditorStore((s) => s.layout);
   const selection = useEditorStore((s) => s.selection);
@@ -55,6 +60,7 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
   const redo = useEditorStore((s) => s.redo);
   const previewRevision = useEditorStore((s) => s.previewRevision);
   const materializeToken = useEditorStore((s) => s.materializeToken);
+  const catalogMarks = useMediumStore((s) => s.catalog);
 
   const result = useRunStore((s) => s.result);
   const resultRevision = useRunStore((s) => s.resultRevision);
@@ -135,6 +141,7 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
         truncated: report?.truncated ?? false,
         stale,
         materialize: materializing,
+        ...(selectIsCatalogNode(catalogMarks, n.id) ? { fromCatalog: true } : {}),
         ...(report?.error ? { error: report.error } : {}),
         ...(serviceNodeIssue
           ? {
@@ -144,12 +151,14 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
           : {}),
       };
 
+      const measured = measuredRef.current.get(n.id);
       return {
         id: n.id,
         type: 'pipeNode',
         position: { x: pos.x, y: pos.y },
         selected: isSelected,
         data: nodeData,
+        ...(measured ? { measured } : {}),
       };
     });
   }, [
@@ -162,6 +171,7 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
     computedLayout,
     selection,
     materializing,
+    catalogMarks,
   ]);
 
   const rfEdges: Edge[] = useMemo(() => {
@@ -183,6 +193,13 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
 
   const handleNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      for (const ch of changes) {
+        if (ch.type === 'dimensions' && ch.dimensions) {
+          measuredRef.current.set(ch.id, ch.dimensions);
+        } else if (ch.type === 'remove') {
+          measuredRef.current.delete(ch.id);
+        }
+      }
       if (viewOnly) return;
       for (const ch of changes) {
         if (ch.type === 'position' && ch.position && !ch.dragging) {

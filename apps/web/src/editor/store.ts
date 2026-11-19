@@ -57,6 +57,11 @@ export interface EditorState {
       readonly preserveToast?: boolean;
     },
   ) => void;
+  /**
+   * Show a summoned pipe. Unlike replaceDocument this keeps the undo history, so one
+   * undo brings the previous document back.
+   */
+  summonDocument: (doc: { readonly pipe: Pipe }) => void;
   commit: (nextDoc: EditorDoc, options: { readonly pipeChanged: boolean }) => void;
   select: (selection: Selection) => void;
   setLivePreview: (enabled: boolean) => void;
@@ -135,6 +140,22 @@ export const useEditorStore = create<EditorState>()(
           toast: options?.preserveToast ? state.toast : null,
         }));
         useEditorStore.temporal.getState().clear();
+      },
+
+      summonDocument: (doc) => {
+        const pipe = structuredClone(doc.pipe);
+        set((state) => ({
+          pipe,
+          layout: sanitizeLayoutForPipe(pipe, {}),
+          selection: null,
+          revision: state.revision + 1,
+          previewRevision: state.previewRevision + 1,
+          dirtySinceLoad: true,
+          lastOrigin: 'seance',
+          materializeToken: state.materializeToken + 1,
+          restoredAt: null,
+          toast: null,
+        }));
       },
 
       commit: (nextDoc, { pipeChanged }) => {
