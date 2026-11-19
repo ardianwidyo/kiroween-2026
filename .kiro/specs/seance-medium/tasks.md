@@ -12,8 +12,8 @@ Tick both lists together. Tests are written first in every phase.
 - [x] Phase 7 US5 Unavailable medium (T069–T074): daily cap, provider health, saved answers, rate limit, failure messages, cancel — R5.1–R5.6
 - [x] Phase 8 Polish and cross-cutting (T075–T083): accessibility, secrets test, live eval, docs, security review, gate, mirror sync — R6.3–R6.9
 
-- [ ] Phase 9 Convergence (T084–T088): status refresh after an outage, SC-005 action count, live checks (T086, needs AI credentials), palette and picker assertions, fog indicator — R5.3, R5.5, R4.3, R6.5, R6.7
+- [x] Phase 9 Convergence (T084–T088): status refresh after an outage, SC-005 action count, live checks (T086, reported passed by the project owner), palette and picker assertions, fog indicator — R5.3, R5.5, R4.3, R6.5, R6.7
 
 Task numbers follow `specs/003-seance-medium/tasks.md`; when that file is renumbered, update the ranges here.
 
-All phases are done. Gate on 2026-11-18: API 413 tests passed (medium/ coverage 96%), web 169 unit tests passed (line coverage 87.4%), 22 Playwright tests passed, ruff/mypy/eslint/tsc clean for the code in this feature. Not yet run: the billed live suite (`-m live` reference requests, SC-001/SC-002/SC-004) and the `@live` Playwright test, which need AI credentials. See `specs/003-seance-medium/quickstart.md` (Results) and `security-review.md`.
+All phases are done. Gate on 2026-11-18: API 413 tests passed (medium/ coverage 96%), web 169 unit tests passed (line coverage 87.4%), 22 Playwright tests passed, ruff/mypy/eslint/tsc clean for the code in this feature. The billed live suite (`-m live` reference requests, SC-001/SC-002/SC-004) and the `@live` Playwright test were run by the project owner on 2026-11-19 and reported as all passing; the figures were not recorded. See `specs/003-seance-medium/quickstart.md` (Results) and `security-review.md`.

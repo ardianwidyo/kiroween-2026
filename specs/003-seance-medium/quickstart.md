@@ -113,7 +113,7 @@ Quickstart sections, run by hand against a local server:
 |---|---|
 | 1 Automated gates | as above |
 | 2 Scripted retry | `invalid,valid` gave a pipe with `attempts: 2`; `invalid,invalid` gave `failed`, `attempts: 2`; `decline` gave `declined`, `attempts: 1` |
-| 3 Live Bedrock | **not run**: no AWS credentials in this environment. SC-001 (under 20 s), SC-002 (90% success) and SC-004 are still to be measured with `uv run pytest -m live apps/api/tests/live/test_reference_requests.py -s` and the `@live` Playwright test |
+| 3 Live Bedrock | **Passed, as reported by the project owner on 2026-11-19**: `uv run pytest -m live apps/api/tests/live/test_reference_requests.py -s` and the `@live` Playwright test were run against a real provider and all checks passed (SC-001, SC-002, SC-004). This was not run in the environment that wrote this page, and the measured figures (timings, success rate) were not recorded here |
 | 4 Medium off | status `not_configured`; the example request returned its saved answer; a typed request returned 503 with the "away tonight" message |
 | 5 Limits | the 6th summon in a minute gave 429 with `retry-after: 60` and `retryAfterSeconds`; with a daily cap of 1 the second summon gave 503 `resting` and the status read `resting` |
 
