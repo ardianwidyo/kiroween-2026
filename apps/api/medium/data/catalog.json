@@ -1,0 +1,152 @@
+[
+  {
+    "url": "https://hnrss.org/frontpage",
+    "kind": "feed",
+    "topic": "Hacker News front page: tech and startup news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://hnrss.org/newest",
+    "kind": "feed",
+    "topic": "Hacker News newest submissions: tech and startup news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://hnrss.org/show",
+    "kind": "feed",
+    "topic": "Hacker News Show HN: new projects and products from makers",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://rss.arxiv.org/atom/cs.AI",
+    "kind": "feed",
+    "topic": "arXiv cs.AI: artificial intelligence research papers",
+    "terms": "arXiv metadata is openly available."
+  },
+  {
+    "url": "https://rss.arxiv.org/atom/cs.LG",
+    "kind": "feed",
+    "topic": "arXiv cs.LG: machine learning research papers",
+    "terms": "arXiv metadata is openly available."
+  },
+  {
+    "url": "https://rss.arxiv.org/atom/cs.CL",
+    "kind": "feed",
+    "topic": "arXiv cs.CL: language and NLP research papers",
+    "terms": "arXiv metadata is openly available."
+  },
+  {
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "kind": "feed",
+    "topic": "Ars Technica: technology news and analysis",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://feeds.arstechnica.com/arstechnica/science",
+    "kind": "feed",
+    "topic": "Ars Technica science: science and space news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://feeds.arstechnica.com/arstechnica/technology-lab",
+    "kind": "feed",
+    "topic": "Ars Technica Technology Lab: software, hardware, security",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.theverge.com/rss/index.xml",
+    "kind": "feed",
+    "topic": "The Verge: technology, gadgets and culture news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.theverge.com/rss/tech/index.xml",
+    "kind": "feed",
+    "topic": "The Verge tech: consumer technology news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.nature.com/nature.rss",
+    "kind": "feed",
+    "topic": "Nature: peer-reviewed science news and papers",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://feeds.npr.org/1001/rss.xml",
+    "kind": "feed",
+    "topic": "NPR news: top US and world news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://feeds.npr.org/1019/rss.xml",
+    "kind": "feed",
+    "topic": "NPR technology: technology news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://feeds.npr.org/1007/rss.xml",
+    "kind": "feed",
+    "topic": "NPR science: science and health news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.theguardian.com/world/rss",
+    "kind": "feed",
+    "topic": "The Guardian world news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.theguardian.com/technology/rss",
+    "kind": "feed",
+    "topic": "The Guardian technology news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.theguardian.com/science/rss",
+    "kind": "feed",
+    "topic": "The Guardian science news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://blog.rust-lang.org/feed.xml",
+    "kind": "feed",
+    "topic": "Rust blog: Rust programming language announcements",
+    "terms": "Public blog feed; use headlines and links only."
+  },
+  {
+    "url": "https://www.space.com/feeds/all",
+    "kind": "feed",
+    "topic": "Space.com: space, astronomy and spaceflight news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://spacenews.com/feed/",
+    "kind": "feed",
+    "topic": "SpaceNews: space industry and spaceflight news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://phys.org/rss-feed/",
+    "kind": "feed",
+    "topic": "Phys.org: science, physics and technology news",
+    "terms": "Public RSS feed; use headlines and links only."
+  },
+  {
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+    "kind": "json",
+    "topic": "USGS earthquakes, past day (GeoJSON). itemsPath features; title=properties.title, link=properties.url, published=properties.time",
+    "terms": "US Government public data."
+  },
+  {
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_week.geojson",
+    "kind": "json",
+    "topic": "USGS significant earthquakes, past week (GeoJSON). itemsPath features; title=properties.title, link=properties.url, published=properties.time",
+    "terms": "US Government public data."
+  },
+  {
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.csv",
+    "kind": "csv",
+    "topic": "USGS earthquakes, past week (CSV). Columns: time, place, mag; use fields title=place, published=time",
+    "terms": "US Government public data."
+  }
+]

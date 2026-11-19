@@ -35,8 +35,10 @@ def test_rate_limited_response_uses_the_standard_error_body(client):
         "error": {
             "code": "rate_limited",
             "message": "Too many requests. Wait a moment and try again.",
-        }
+        },
+        "retryAfterSeconds": 60,
     }
+    assert response.headers["retry-after"] == "60"
 
 
 def test_each_endpoint_group_has_its_own_budget(client):

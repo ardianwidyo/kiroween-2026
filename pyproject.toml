@@ -13,14 +13,18 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["engine", "sources", "server"]
+known-first-party = ["engine", "sources", "server", "medium"]
 
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests"]
 pythonpath = ["apps/api"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["real_network: talks to a loopback server instead of the respx network mock"]
+markers = [
+  "real_network: talks to a loopback server instead of the respx network mock",
+  "live: calls a real AI provider or the network; opt in with -m live",
+]
+addopts = "-m 'not live'"
 
 [tool.mypy]
 python_version = "3.12"
@@ -29,7 +33,7 @@ explicit_package_bases = true
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["engine.*"]
+module = ["engine.*", "medium.*"]
 strict = true
 
 [[tool.mypy.overrides]]

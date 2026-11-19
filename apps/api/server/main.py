@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
 
 import httpx
@@ -11,18 +11,23 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
+from medium.setup import build_deps
 from server.errors import register_error_handlers
 from server.examples import load_examples
 from server.limits import MAX_BODY_BYTES, limiter
 from server.middleware import BodySizeLimitMiddleware
+from server.routes_medium import router as medium_router
 from server.routes_pipes import router as pipes_router
 from sources.http import FetchContext, GuardedTransport, Resolver, default_resolver
 
 DEFAULT_WEB_ORIGIN = "http://localhost:5173"
 
 
-def create_app(resolver: Resolver | None = None) -> FastAPI:
-    """Build the app. ``resolver`` lets tests replace DNS lookups."""
+def create_app(
+    resolver: Resolver | None = None, medium_env: Mapping[str, str] | None = None
+) -> FastAPI:
+    """Build the app. ``resolver`` lets tests replace DNS lookups; ``medium_env`` replaces
+    the environment the medium is configured from."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
@@ -30,6 +35,7 @@ def create_app(resolver: Resolver | None = None) -> FastAPI:
         # trust_env=False: environment proxies would bypass the guarded transport.
         async with httpx.AsyncClient(transport=GuardedTransport(dns), trust_env=False) as client:
             app.state.examples = load_examples()
+            app.state.medium = build_deps(os.environ if medium_env is None else medium_env)
             app.state.fetch_context = FetchContext(client, dns)
             yield
 
@@ -43,6 +49,7 @@ def create_app(resolver: Resolver | None = None) -> FastAPI:
     app.state.limiter = limiter
     register_error_handlers(app)
     app.include_router(pipes_router)
+    app.include_router(medium_router)
 
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(
