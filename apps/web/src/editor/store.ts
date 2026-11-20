@@ -17,6 +17,10 @@ export interface EditorDoc {
 
 export type DocumentOrigin = 'default' | 'seance' | 'draft' | 'import' | 'example' | 'new';
 
+export interface PublishedRef {
+  readonly id: string;
+}
+
 export function createEmptyPipe(): Pipe {
   return {
     schemaVersion: 1,
@@ -41,6 +45,8 @@ export interface EditorState {
   readonly toast: string | null;
   readonly restoredAt: string | null;
   readonly storageWarning: boolean;
+  /** The published copy of this document, if it has one. Undo and redo do not touch it. */
+  readonly published: PublishedRef | null;
   readonly focusedFieldRequest: {
     readonly nodeId: string;
     readonly fieldKey: string;
@@ -55,8 +61,11 @@ export interface EditorState {
       readonly livePreview?: boolean;
       readonly restoredAt?: string | null;
       readonly preserveToast?: boolean;
+      /** Only used for origin `draft`, which restores it; every other origin clears it. */
+      readonly published?: PublishedRef | null;
     },
   ) => void;
+  setPublished: (value: PublishedRef | null) => void;
   /**
    * Show a summoned pipe. Unlike replaceDocument this keeps the undo history, so one
    * undo brings the previous document back.
@@ -120,7 +129,13 @@ export const useEditorStore = create<EditorState>()(
       toast: null,
       restoredAt: null,
       storageWarning: false,
+      published: null,
       focusedFieldRequest: null,
+
+      setPublished: (published) => {
+        // The revision moves too, so the draft autosave notices.
+        set((state) => ({ published, revision: state.revision + 1 }));
+      },
 
       replaceDocument: (doc, options) => {
         const nextLayout = sanitizeLayoutForPipe(doc.pipe, doc.layout);
@@ -138,6 +153,7 @@ export const useEditorStore = create<EditorState>()(
             origin === 'seance' ? state.materializeToken + 1 : state.materializeToken,
           restoredAt: options?.restoredAt ?? null,
           toast: options?.preserveToast ? state.toast : null,
+          published: origin === 'draft' ? (options?.published ?? null) : null,
         }));
         useEditorStore.temporal.getState().clear();
       },
@@ -155,6 +171,7 @@ export const useEditorStore = create<EditorState>()(
           materializeToken: state.materializeToken + 1,
           restoredAt: null,
           toast: null,
+          published: null,
         }));
       },
 
@@ -430,16 +447,17 @@ export function startDraftAutosave(debounceMs = 500): () => void {
     if (state.revision === lastRevision) return;
     lastRevision = state.revision;
     clearTimer();
-    if (!state.dirtySinceLoad) return;
+    if (!state.dirtySinceLoad && state.published === null) return;
 
     timer = setTimeout(() => {
       timer = null;
       const latest = useEditorStore.getState();
-      if (!latest.dirtySinceLoad) return;
+      if (!latest.dirtySinceLoad && latest.published === null) return;
       saveDraft({
         pipe: latest.pipe,
         layout: latest.layout,
         settings: { livePreview: latest.livePreview },
+        ...(latest.published !== null ? { published: latest.published } : {}),
       });
     }, debounceMs);
   });

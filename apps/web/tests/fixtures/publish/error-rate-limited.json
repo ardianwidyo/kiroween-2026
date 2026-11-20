@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Too many requests. Wait a moment and try again."
+  },
+  "retryAfterSeconds": 60
+}

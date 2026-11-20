@@ -9,12 +9,20 @@ export interface EditorSettings {
   readonly livePreview: boolean;
 }
 
+export interface PublishedMark {
+  readonly id: string;
+}
+
+const PUBLISHED_ID = /^[a-z2-7]{12}$/;
+
 export interface EditorFileEnvelope {
   readonly format: typeof EDITOR_FILE_FORMAT;
   readonly savedAt: string;
   readonly pipe: Pipe;
   readonly layout: Layout;
   readonly settings: EditorSettings;
+  /** Only in the draft: which published copy this document has. Never in an export file. */
+  readonly published?: PublishedMark;
 }
 
 export type ParseResult =
@@ -30,6 +38,7 @@ export function serialize(input: {
   readonly layout: Layout;
   readonly settings?: Partial<EditorSettings>;
   readonly savedAt?: string;
+  readonly published?: PublishedMark;
 }): string {
   const envelope: EditorFileEnvelope = {
     format: EDITOR_FILE_FORMAT,
@@ -39,6 +48,7 @@ export function serialize(input: {
     settings: {
       livePreview: input.settings?.livePreview ?? true,
     },
+    ...(input.published ? { published: { id: input.published.id } } : {}),
   };
   return JSON.stringify(envelope, null, 2);
 }
@@ -95,6 +105,7 @@ export function parse(rawText: string): ParseResult {
   let rawLayout: unknown = {};
   let rawSettings: unknown = {};
   let savedAt = new Date().toISOString();
+  let rawPublished: unknown;
 
   if ('format' in parsed) {
     if (parsed['format'] !== EDITOR_FILE_FORMAT) {
@@ -106,6 +117,7 @@ export function parse(rawText: string): ParseResult {
     rawPipe = parsed['pipe'];
     rawLayout = parsed['layout'];
     rawSettings = parsed['settings'];
+    rawPublished = parsed['published'];
     if (typeof parsed['savedAt'] === 'string') {
       savedAt = parsed['savedAt'];
     }
@@ -129,6 +141,12 @@ export function parse(rawText: string): ParseResult {
       ? rawSettings['livePreview']
       : true;
 
+  const publishedId = isObject(rawPublished) ? rawPublished['id'] : undefined;
+  const published =
+    typeof publishedId === 'string' && PUBLISHED_ID.test(publishedId)
+      ? { published: { id: publishedId } }
+      : {};
+
   return {
     ok: true,
     value: {
@@ -137,6 +155,7 @@ export function parse(rawText: string): ParseResult {
       pipe,
       layout,
       settings: { livePreview },
+      ...published,
     },
   };
 }
@@ -159,6 +178,7 @@ export function saveDraft(input: {
   readonly pipe: Pipe;
   readonly layout: Layout;
   readonly settings?: Partial<EditorSettings>;
+  readonly published?: PublishedMark;
 }): boolean {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {

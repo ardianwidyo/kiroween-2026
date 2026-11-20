@@ -12,22 +12,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
 from medium.setup import build_deps
+from publish.setup import build_publish
 from server.errors import register_error_handlers
 from server.examples import load_examples
 from server.limits import MAX_BODY_BYTES, limiter
 from server.middleware import BodySizeLimitMiddleware
 from server.routes_medium import router as medium_router
 from server.routes_pipes import router as pipes_router
+from server.routes_publish import router as publish_router
+from sources import SOURCES
 from sources.http import FetchContext, GuardedTransport, Resolver, default_resolver
 
 DEFAULT_WEB_ORIGIN = "http://localhost:5173"
 
 
 def create_app(
-    resolver: Resolver | None = None, medium_env: Mapping[str, str] | None = None
+    resolver: Resolver | None = None,
+    medium_env: Mapping[str, str] | None = None,
+    publish_env: Mapping[str, str] | None = None,
 ) -> FastAPI:
-    """Build the app. ``resolver`` lets tests replace DNS lookups; ``medium_env`` replaces
-    the environment the medium is configured from."""
+    """Build the app. ``resolver`` lets tests replace DNS lookups; ``medium_env`` and
+    ``publish_env`` replace the environment the medium and the publish store are configured from."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
@@ -37,7 +42,16 @@ def create_app(
             app.state.examples = load_examples()
             app.state.medium = build_deps(os.environ if medium_env is None else medium_env)
             app.state.fetch_context = FetchContext(client, dns)
-            yield
+            publish = await build_publish(
+                os.environ if publish_env is None else publish_env,
+                SOURCES,
+                app.state.fetch_context,
+            )
+            app.state.publish = publish
+            try:
+                yield
+            finally:
+                await publish.engine.dispose()
 
     app = FastAPI(
         title="Phantom Pipes",
@@ -50,6 +64,7 @@ def create_app(
     register_error_handlers(app)
     app.include_router(pipes_router)
     app.include_router(medium_router)
+    app.include_router(publish_router)
 
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(

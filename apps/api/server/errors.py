@@ -106,3 +106,23 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StarletteHTTPException, _handle_http)  # type: ignore[arg-type]
     app.add_exception_handler(RateLimitExceeded, _handle_rate_limit)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, _handle_unexpected)
+
+
+PIPE_GONE_MESSAGE = "This pipe has been laid to rest."
+STORE_UNAVAILABLE_MESSAGE = "The crypt is unreachable. Try again in a few minutes."
+INVALID_KEY_MESSAGE = "That key does not open this pipe."
+FEED_UNAVAILABLE_MESSAGE = "Every source of this pipe failed just now. Try again in a few minutes."
+
+
+def pipe_gone() -> ApiError:
+    """The one answer for a pipe that never existed, was unpublished, or expired."""
+    return ApiError(404, "pipe_gone", PIPE_GONE_MESSAGE)
+
+
+def store_unavailable() -> ApiError:
+    return ApiError(503, "store_unavailable", STORE_UNAVAILABLE_MESSAGE)
+
+
+def invalid_manage_key() -> ApiError:
+    """Wrong key, missing key and unknown id are deliberately the same answer."""
+    return ApiError(401, "invalid_manage_key", INVALID_KEY_MESSAGE)

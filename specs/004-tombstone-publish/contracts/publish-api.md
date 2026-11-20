@@ -25,7 +25,7 @@ Limit: **10/hour** per client.
 ```json
 {
   "id": "a2b3c4d5e6f7",
-  "manageKey": "…43 URL-safe characters…",
+  "manageKey": "…32 URL-safe characters…",
   "links": {
     "page": "https://example.org/p/a2b3c4d5e6f7",
     "json": "https://example.org/p/a2b3c4d5e6f7.json",

@@ -43,6 +43,7 @@ export function App() {
           origin: 'draft',
           livePreview: res.value.settings.livePreview,
           restoredAt: res.value.savedAt,
+          published: res.value.published ?? null,
         },
       );
       return true;

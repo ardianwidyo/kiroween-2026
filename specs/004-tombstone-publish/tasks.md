@@ -43,20 +43,20 @@ story can be implemented and tested on its own.
 
 **Purpose**: The Kiro mirror, dependencies, skeletons, fixtures and the dev proxy.
 
-- [ ] T001 Mirror this feature to `.kiro/specs/tombstone-publish/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
+- [x] T001 Mirror this feature to `.kiro/specs/tombstone-publish/` **before any implementation** (Constitution II; `.kiro/steering/spec-workflow.md`):
   - `requirements.md` in EARS format from spec.md (FR-001–FR-031, SC-001–SC-009)
   - `design.md` from plan.md, research.md (R1–R16), data-model.md and contracts/, with a Correctness Properties section: "a feed is always well-formed XML/JSON for any item text", "RSS item links are only http(s) addresses", "a feed has at most 100 items", "an id matches `^[a-z2-7]{12}$` and is unique", "a manage key verifies against its own digest and no other", "a wrong key and an unknown id are indistinguishable", "100 simultaneous readers cause one run", "an update never changes any other pipe"
   - `tasks.md` listing these tasks with requirement IDs
-- [ ] T002 Add `sqlalchemy[asyncio]`, `aiosqlite` and `psycopg[binary]` to `[project].dependencies` in `apps/api/pyproject.toml`; add `"publish"` to `[tool.hatch.build.targets.wheel].packages`; run `uv lock` and commit `uv.lock`. In the root `pyproject.toml` add `"publish"` to ruff's `known-first-party` and `"publish.*"` to the strict list of the mypy override (`module = ["engine.*", "medium.*", "publish.*"]`). Then run `uv run pytest -q` and `uv run mypy apps/api` to confirm nothing else moved
-- [ ] T003 [P] Create the package skeleton with module docstrings only: `apps/api/publish/__init__.py`, `apps/api/tests/unit/publish/__init__.py`
-- [ ] T004 [P] Create the API fixtures in `apps/api/tests/fixtures/publish/`:
+- [x] T002 Add `sqlalchemy[asyncio]`, `aiosqlite` and `psycopg[binary]` to `[project].dependencies` in `apps/api/pyproject.toml`; add `"publish"` to `[tool.hatch.build.targets.wheel].packages`; run `uv lock` and commit `uv.lock`. In the root `pyproject.toml` add `"publish"` to ruff's `known-first-party` and `"publish.*"` to the strict list of the mypy override (`module = ["engine.*", "medium.*", "publish.*"]`). Then run `uv run pytest -q` and `uv run mypy apps/api` to confirm nothing else moved
+- [x] T003 [P] Create the package skeleton with module docstrings only: `apps/api/publish/__init__.py`, `apps/api/tests/unit/publish/__init__.py`
+- [x] T004 [P] Create the API fixtures in `apps/api/tests/fixtures/publish/`:
   - `items_hostile.json`: item dicts with titles such as `<script>alert(1)</script>`, `]]>`, `&amp; <b>x</b>`, a title of 5,000 emoji, a control character (`\u0001`), a link `javascript:alert(1)`, a link `data:text/html,x`, and a missing title
   - `items_many.json`: 150 distinct items
   - `pipe_two_sources.json`: a valid pipe with two `source.feed` nodes (`hn`, `arxiv`) → merge → sort → output, using the URLs of `apps/api/tests/fixtures/hn_frontpage.rss` and `arxiv_cs_ai.atom`
   - `pipe_one_source.json`: one source → output
-- [ ] T005 [P] Create the web skeleton `apps/web/src/publish/{client,guards,keys,store,usePublish}.ts` and `apps/web/src/share/{SharePage.tsx,ShareHeader.tsx,sharedRunner.ts}` (each exporting nothing yet), and the mock fixtures in `apps/web/tests/fixtures/publish/`: `publish-201.json`, `published-get.json`, `share-run.json` (reuse the shape of `tests/fixtures/run/graveyard-ok.json` and add `producedAt`, `ageSeconds`, `truncated`), `error-gone.json`, `error-rate-limited.json`
-- [ ] T006 [P] Add a dev proxy rule to `apps/web/vite.config.ts` so that `^/p/[a-z2-7]{12}\.(json|rss)$` goes to `http://localhost:8000` (the existing `/api` rule stays; `/p/{id}` itself stays with the dev server's `index.html` fallback)
-- [ ] T007 [P] Correct `specs/004-tombstone-publish/contracts/publish-api.md`: the example `manageKey` is **32** URL-safe characters (`secrets.token_urlsafe(24)` is 24 random bytes = 192 bits = 32 characters), not 43
+- [x] T005 [P] Create the web skeleton `apps/web/src/publish/{client,guards,keys,store,usePublish}.ts` and `apps/web/src/share/{SharePage.tsx,ShareHeader.tsx,sharedRunner.ts}` (each exporting nothing yet), and the mock fixtures in `apps/web/tests/fixtures/publish/`: `publish-201.json`, `published-get.json`, `share-run.json` (reuse the shape of `tests/fixtures/run/graveyard-ok.json` and add `producedAt`, `ageSeconds`, `truncated`), `error-gone.json`, `error-rate-limited.json`
+- [x] T006 [P] Add a dev proxy rule to `apps/web/vite.config.ts` so that `^/p/[a-z2-7]{12}\.(json|rss)$` goes to `http://localhost:8000` (the existing `/api` rule stays; `/p/{id}` itself stays with the dev server's `index.html` fallback)
+- [x] T007 [P] Correct `specs/004-tombstone-publish/contracts/publish-api.md`: the example `manageKey` is **32** URL-safe characters (`secrets.token_urlsafe(24)` is 24 random bytes = 192 bits = 32 characters), not 43
 
 ---
 
@@ -69,14 +69,14 @@ every story uses.
 
 ### Tests for Foundational (write first, MUST fail)
 
-- [ ] T008 [P] Unit and property tests in `apps/api/tests/unit/publish/test_ids.py`:
+- [x] T008 [P] Unit and property tests in `apps/api/tests/unit/publish/test_ids.py`:
   - `new_pipe_id()` matches `^[a-z2-7]{12}$` and 10,000 calls give 10,000 distinct ids
   - `new_manage_key()` is a 32-character URL-safe string, and two calls differ
   - `hash_key(key)` is 64 lowercase hex characters (SHA-256) and never contains the key
   - `verify_key(key, digest)` is true for the matching pair and false for any other key (Hypothesis, `st.text`)
   - `verify_key(key, None)` (an unknown id) is false and still compares against a dummy digest, so the time does not reveal that the id is unknown (assert the compare function is called, with a spy on `hmac.compare_digest`)
   - `is_valid_id` accepts exactly the pattern and rejects `.json`, uppercase, 11 or 13 characters, and `../`
-- [ ] T009 [P] Store contract tests in `apps/api/tests/contract/test_store_contract.py`, parametrized over SQLite (always, a temporary file) and PostgreSQL (only when `DATABASE_URL_TEST` is set, otherwise skipped):
+- [x] T009 [P] Store contract tests in `apps/api/tests/contract/test_store_contract.py`, parametrized over SQLite (always, a temporary file) and PostgreSQL (only when `DATABASE_URL_TEST` is set, otherwise skipped):
   - insert then get returns the same `pipe` document, `key_hash`, `version` 1, and the three timestamps
   - inserting an existing id raises `DuplicateId`
   - `update` replaces `pipe`, increments `version` by 1 and sets `updated_at`, and changes no other row
@@ -85,13 +85,13 @@ every story uses.
   - `delete_stale(before)` removes exactly the rows whose `last_opened_at` is older than `before` and returns the count
   - `get` of an unknown id returns `None`; the schema is created by `create_all` on an empty database and is a no-op on a second call
   - a store that cannot connect raises `StoreUnavailable`
-- [ ] T010 [P] Unit tests in `apps/api/tests/unit/publish/test_snapshot.py` (`respx` mocks for the sources):
+- [x] T010 [P] Unit tests in `apps/api/tests/unit/publish/test_snapshot.py` (`respx` mocks for the sources):
   - running `pipe_two_sources.json` gives a `Snapshot` with the output items, `producedAt`, `truncated: false` and no failed sources
   - `items_many.json` as the output is cut to **at most 100 items** and `truncated` is true
   - a source that answers 404 appears in `failedSources` with `nodeId`, `label` and the engine's plain message, while the other source's items are kept, and `allSourcesFailed` is false
   - both sources failing gives `allSourcesFailed: true`
   - a healthy pipe with an empty output gives `allSourcesFailed: false` and no items
-- [ ] T011 [P] Unit tests in `apps/api/tests/unit/publish/test_snapshot_cache.py` (an injected clock and a counting producer):
+- [x] T011 [P] Unit tests in `apps/api/tests/unit/publish/test_snapshot_cache.py` (an injected clock and a counting producer):
   - 100 concurrent `get(id, version)` calls run the producer **once** and all receive the same snapshot (single-flight)
   - a second call within **4 minutes** reuses it; a call after 4 minutes produces again
   - `drop(id)` and a new `version` each force a new production
@@ -100,19 +100,19 @@ every story uses.
 
 ### Implementation for Foundational
 
-- [ ] T012 Implement `apps/api/publish/tables.py`: the `published_pipes` table (SQLAlchemy Core `MetaData`) with the columns of data-model.md:
+- [x] T012 Implement `apps/api/publish/tables.py`: the `published_pipes` table (SQLAlchemy Core `MetaData`) with the columns of data-model.md:
   - `id` text primary key, matching `^[a-z2-7]{12}$`
   - `pipe` text holding the JSON, at most 256 KB
   - `key_hash` text, the hex SHA-256 of the manage key (never the key)
   - `version` integer, starts at 1, +1 on each Update
   - `created_at`, `updated_at`, `last_opened_at` timestamps in UTC
   - an index on `last_opened_at` for the purge
-- [ ] T013 Implement `apps/api/publish/ids.py` per research R2: `ID_PATTERN`, `new_pipe_id`, `is_valid_id`, `new_manage_key`, `hash_key`, `verify_key` (with the dummy-digest rule for an unknown id). Makes T008 pass
-- [ ] T014 Implement `apps/api/publish/store.py`: the `PublishedStore` protocol and `SqlStore` (SQLAlchemy Core, async) with `create_all`, `insert`, `get`, `update`, `delete`, `touch`, `delete_stale`, `ping`, plus `make_engine(env)`: `DATABASE_URL` (a `postgres://` or `postgresql://` prefix is rewritten to `postgresql+psycopg://`) when set, otherwise `sqlite+aiosqlite:///` + `PHANTOM_DB_PATH` (default `data/phantom.db`; create the parent folder; WAL mode). Connection errors become `StoreUnavailable`. Makes T009 pass (depends on T012)
-- [ ] T015 Implement `apps/api/publish/snapshot.py`: a frozen `Snapshot` (`result`, `produced_at`, `items`, `truncated`, `failed_sources`, `all_sources_failed`) and `produce_snapshot(pipe_document, sources, context, now)`, which validates the stored document into the engine's `Pipe`, calls `engine.runner.run_pipe`, cuts the output to **100 items**, lists every source node whose report is an error, and sets `all_sources_failed` when the pipe has at least one source and every source node errored. Makes T010 pass
-- [ ] T016 Implement `apps/api/publish/snapshot_cache.py`: `SnapshotCache` with a **4-minute** lifetime from `produced_at` (the feeds add 1 minute of HTTP caching, so no reader sees a result older than 5), one in-flight future per `(id, version)` (single-flight), a global `asyncio.Semaphore(4)` for uncached productions, `drop(id)`, and no caching of a failed production. Makes T011 pass (depends on T015)
-- [ ] T017 Implement `apps/api/publish/setup.py` and wire it into `apps/api/server/main.py`: `build_publish(env, context)` returns a `PublishDeps` holding the store, cache, sources, the public base address (`PHANTOM_PUBLIC_URL` or empty) and the `PublishService` (the class is written in T026; build it here). Add a `publish_env` parameter to `create_app` (like `medium_env`); the lifespan creates the engine and tables, stores `app.state.publish`, and disposes the engine on shutdown. A store that cannot start must stop the server with a clear message
-- [ ] T018 Add `PUBLISH_LIMIT = "10/hour"`, `FEED_LIMIT = "60/minute"` and `MANAGE_LIMIT = "30/hour"` to `apps/api/server/limits.py`, and the shared error helpers (`pipe_gone`, `store_unavailable`, `invalid_manage_key`) with their plain-English messages from contracts/ to `apps/api/server/errors.py`
+- [x] T013 Implement `apps/api/publish/ids.py` per research R2: `ID_PATTERN`, `new_pipe_id`, `is_valid_id`, `new_manage_key`, `hash_key`, `verify_key` (with the dummy-digest rule for an unknown id). Makes T008 pass
+- [x] T014 Implement `apps/api/publish/store.py`: the `PublishedStore` protocol and `SqlStore` (SQLAlchemy Core, async) with `create_all`, `insert`, `get`, `update`, `delete`, `touch`, `delete_stale`, `ping`, plus `make_engine(env)`: `DATABASE_URL` (a `postgres://` or `postgresql://` prefix is rewritten to `postgresql+psycopg://`) when set, otherwise `sqlite+aiosqlite:///` + `PHANTOM_DB_PATH` (default `data/phantom.db`; create the parent folder; WAL mode). Connection errors become `StoreUnavailable`. Makes T009 pass (depends on T012)
+- [x] T015 Implement `apps/api/publish/snapshot.py`: a frozen `Snapshot` (`result`, `produced_at`, `items`, `truncated`, `failed_sources`, `all_sources_failed`) and `produce_snapshot(pipe_document, sources, context, now)`, which validates the stored document into the engine's `Pipe`, calls `engine.runner.run_pipe`, cuts the output to **100 items**, lists every source node whose report is an error, and sets `all_sources_failed` when the pipe has at least one source and every source node errored. Makes T010 pass
+- [x] T016 Implement `apps/api/publish/snapshot_cache.py`: `SnapshotCache` with a **4-minute** lifetime from `produced_at` (the feeds add 1 minute of HTTP caching, so no reader sees a result older than 5), one in-flight future per `(id, version)` (single-flight), a global `asyncio.Semaphore(4)` for uncached productions, `drop(id)`, and no caching of a failed production. Makes T011 pass (depends on T015)
+- [x] T017 Implement `apps/api/publish/setup.py` and wire it into `apps/api/server/main.py`: `build_publish(env, context)` returns a `PublishDeps` holding the store, cache, sources, the public base address (`PHANTOM_PUBLIC_URL` or empty) and the `PublishService` (the class is written in T026; build it here). Add a `publish_env` parameter to `create_app` (like `medium_env`); the lifespan creates the engine and tables, stores `app.state.publish`, and disposes the engine on shutdown. A store that cannot start must stop the server with a clear message
+- [x] T018 Add `PUBLISH_LIMIT = "10/hour"`, `FEED_LIMIT = "60/minute"` and `MANAGE_LIMIT = "30/hour"` to `apps/api/server/limits.py`, and the shared error helpers (`pipe_gone`, `store_unavailable`, `invalid_manage_key`) with their plain-English messages from contracts/ to `apps/api/server/errors.py`
 
 **Checkpoint**: All foundation tests are green; `uv run mypy apps/api` is clean.
 
@@ -128,7 +128,7 @@ nothing on the canvas changed.
 
 ### Tests for User Story 1 (write first, MUST fail)
 
-- [ ] T019 [P] [US1] Service tests in `apps/api/tests/unit/publish/test_service_publish.py` (temporary SQLite store):
+- [x] T019 [P] [US1] Service tests in `apps/api/tests/unit/publish/test_service_publish.py` (temporary SQLite store):
   - a valid pipe publishes: returns an id matching `^[a-z2-7]{12}$` and a manage key, stores `version` 1 and only the key's digest (the row's `key_hash` differs from the key)
   - a pipe failing the engine's pre-run checks raises `PublishRefused` carrying the same issue list as `validate_pipe`, and nothing is stored
   - a pipe above **256 KB** raises `PipeTooLarge`
@@ -137,7 +137,7 @@ nothing on the canvas changed.
   - `open(id)` returns the stored pipe and refreshes `last_opened_at` at most once an hour; `snapshot_of(record)` returns the shared snapshot, and 100 concurrent calls run the producer once
   - mutating the input dict after publishing does not change the stored pipe (FR-007)
   - an id collision on insert is retried with a new id
-- [ ] T020 [P] [US1] Integration tests in `apps/api/tests/integration/test_api_publish.py` (US1 part, a `TestClient` with a temporary SQLite file):
+- [x] T020 [P] [US1] Integration tests in `apps/api/tests/integration/test_api_publish.py` (US1 part, a `TestClient` with a temporary SQLite file):
   - `POST /api/published` gives 201 with exactly the keys of contracts/publish-api.md, a 32-character `manageKey`, and `links` built from `PHANTOM_PUBLIC_URL` (or the request's own base address when unset)
   - an invalid pipe gives 422 `invalid_pipe` with `issues`; an unknown body field gives 422 `invalid_request`; a body above 256 KB gives 413
   - the 11th publish within an hour gives 429 with `Retry-After` and `retryAfterSeconds`
@@ -145,21 +145,21 @@ nothing on the canvas changed.
   - a pipe with no source node gives 422 `invalid_pipe` with the `no_source` issue
   - a publish of a normal pipe completes in under 1 second on SQLite (the server side of SC-001)
   - no response or log line contains `key_hash` or the pipe's text
-- [ ] T021 [P] [US1] Contract test in `apps/api/tests/contract/test_publish_shapes.py`: the 201 body has exactly `id`, `manageKey`, `links` (`page`, `json`, `rss`) and `publishedAt`, with the types in contracts/publish-api.md
-- [ ] T022 [P] [US1] Web unit tests: `apps/web/src/publish/guards.test.ts` (accept and reject each response shape), `client.test.ts` (`publish()` maps 201, 422 with issues, 413, 429 with `retryAt`, 503 and offline to typed errors), `keys.test.ts` (stores and reads the id → key map; malformed JSON is ignored; blocked storage returns `keyKept: false` and never throws) and `store.test.ts` (the publish machine in data-model.md: idle → publishing → published | failed, and a result for an older `publishId` is ignored), and a fast-check property in `apps/web/tests/property/publish.keys.prop.test.ts`: any id → key map round-trips through `saveKey` and `readKey`; any stored text, valid or not, never makes a read throw; a `localStorage` that throws never makes `saveKey` or `readKey` throw
-- [ ] T023 [P] [US1] Editor tests in `apps/web/src/editor/store.test.ts` (extend) and `apps/web/src/editor/draft.test.ts` (extend): `published` is set by `setPublished`; `replaceDocument` clears it for every origin except `draft`; the draft envelope round-trips an optional `published: { id }` and still loads an older draft without it; an exported file never contains `published` or a key
-- [ ] T024 [P] [US1] Component tests in `apps/web/src/components/PublishMenu.test.tsx`: Publish is disabled with its reason as the accessible description while the pipe has local problems or no source (FR-002); a publish shows the three links with Copy buttons, announces "Published. Three links are ready." and shows the manage key once with the "Keep this key" note; with blocked storage the key note says it could not be kept; every failure message and action of the table in contracts/ui-contract.md; the canvas pipe is unchanged
-- [ ] T025 [P] [US1] E2E test in `apps/web/tests/e2e/us9-publish.spec.ts` with `/api/published` mocked: from a fresh page open an example, press Publish, and get three links in 3 actions or fewer, and with the mocked API delayed by 500 ms see them in under 10 seconds (SC-001); Copy works; a summoned pipe publishes the same way; axe reports 0 violations on the open panel and after a publish
+- [x] T021 [P] [US1] Contract test in `apps/api/tests/contract/test_publish_shapes.py`: the 201 body has exactly `id`, `manageKey`, `links` (`page`, `json`, `rss`) and `publishedAt`, with the types in contracts/publish-api.md
+- [x] T022 [P] [US1] Web unit tests: `apps/web/src/publish/guards.test.ts` (accept and reject each response shape), `client.test.ts` (`publish()` maps 201, 422 with issues, 413, 429 with `retryAt`, 503 and offline to typed errors), `keys.test.ts` (stores and reads the id → key map; malformed JSON is ignored; blocked storage returns `keyKept: false` and never throws) and `store.test.ts` (the publish machine in data-model.md: idle → publishing → published | failed, and a result for an older `publishId` is ignored), and a fast-check property in `apps/web/tests/property/publish.keys.prop.test.ts`: any id → key map round-trips through `saveKey` and `readKey`; any stored text, valid or not, never makes a read throw; a `localStorage` that throws never makes `saveKey` or `readKey` throw
+- [x] T023 [P] [US1] Editor tests in `apps/web/src/editor/store.test.ts` (extend) and `apps/web/src/editor/draft.test.ts` (extend): `published` is set by `setPublished`; `replaceDocument` clears it for every origin except `draft`; the draft envelope round-trips an optional `published: { id }` and still loads an older draft without it; an exported file never contains `published` or a key
+- [x] T024 [P] [US1] Component tests in `apps/web/src/components/PublishMenu.test.tsx`: Publish is disabled with its reason as the accessible description while the pipe has local problems or no source (FR-002); a publish shows the three links with Copy buttons, announces "Published. Three links are ready." and shows the manage key once with the "Keep this key" note; with blocked storage the key note says it could not be kept; every failure message and action of the table in contracts/ui-contract.md; the canvas pipe is unchanged
+- [x] T025 [P] [US1] E2E test in `apps/web/tests/e2e/us9-publish.spec.ts` with `/api/published` mocked: from a fresh page open an example, press Publish, and get three links in 3 actions or fewer, and with the mocked API delayed by 500 ms see them in under 10 seconds (SC-001); Copy works; a summoned pipe publishes the same way; axe reports 0 violations on the open panel and after a publish
 
 ### Implementation for User Story 1
 
-- [ ] T026 [US1] Implement `apps/api/publish/service.py` (`PublishService`): `publish` rejects a document above 256 KB, runs `engine.validate.validate_pipe`, refuses a pipe with no source node (issue code `no_source`), generates an id (retry on `DuplicateId`) and a manage key, stores the digest, and returns the id, the key and `created_at`; `open(id)` gets the stored pipe and does the throttled `touch`; `snapshot_of(record)` returns the shared snapshot through the cache (used by both the feeds and the share page's Run). Build the service in `build_publish` (T017). Makes T019 pass
-- [ ] T027 [US1] Implement `apps/api/server/routes_publish.py`, `POST /api/published` with `PUBLISH_LIMIT`, a Pydantic body with `extra="forbid"`, the `links` builder (public base address from `PHANTOM_PUBLIC_URL`, else the request's own), and the error mapping from contracts/publish-api.md; log the action, id, outcome and duration only; include the router in `apps/api/server/main.py`. Makes T020 and T021 pass
-- [ ] T028 [P] [US1] Implement `apps/web/src/publish/guards.ts` and `apps/web/src/publish/client.ts` (`publish(pipe, signal)`, reusing `fetchWithTimeout`, `Result` and the error style of `src/medium/client.ts`; messages from contracts/ui-contract.md). Makes the client and guard tests pass
-- [ ] T029 [P] [US1] Implement `apps/web/src/publish/keys.ts`: `saveKey(id, key)`, `readKey(id)`, `forgetKey(id)` over `localStorage` key `phantom-pipes:keys:v1` (`{ [id]: { manageKey, publishedAt } }`), every access in try/catch, returning `keyKept` instead of throwing. Makes `keys.test.ts` pass
-- [ ] T030 [US1] Add `published: { readonly id: string } | null` and `setPublished` to `apps/web/src/editor/store.ts` (cleared by `replaceDocument` except for origin `draft`; undo and redo do not touch it), and the optional `published` field to the envelope in `apps/web/src/editor/draft.ts` (parse tolerates its absence; export excludes it). Makes T023 pass
-- [ ] T031 [US1] Implement `apps/web/src/publish/store.ts` (the publish machine, a `publishId` per request) and `apps/web/src/publish/usePublish.ts` (orchestration: publish → `saveKey` → `setPublished` → announce). Makes `store.test.ts` pass
-- [ ] T032 [US1] Implement `apps/web/src/components/PublishMenu.tsx` per contracts/ui-contract.md (`publish-open`, `publish-submit`, `publish-status`, `publish-link-*`, `publish-copy-*`, `publish-key`, `publish-message`) and mount it in `apps/web/src/components/TopBar.tsx` after the file menu, hidden in the narrow-screen mode. Makes T024 and T025 pass
+- [x] T026 [US1] Implement `apps/api/publish/service.py` (`PublishService`): `publish` rejects a document above 256 KB, runs `engine.validate.validate_pipe`, refuses a pipe with no source node (issue code `no_source`), generates an id (retry on `DuplicateId`) and a manage key, stores the digest, and returns the id, the key and `created_at`; `open(id)` gets the stored pipe and does the throttled `touch`; `snapshot_of(record)` returns the shared snapshot through the cache (used by both the feeds and the share page's Run). Build the service in `build_publish` (T017). Makes T019 pass
+- [x] T027 [US1] Implement `apps/api/server/routes_publish.py`, `POST /api/published` with `PUBLISH_LIMIT`, a Pydantic body with `extra="forbid"`, the `links` builder (public base address from `PHANTOM_PUBLIC_URL`, else the request's own), and the error mapping from contracts/publish-api.md; log the action, id, outcome and duration only; include the router in `apps/api/server/main.py`. Makes T020 and T021 pass
+- [x] T028 [P] [US1] Implement `apps/web/src/publish/guards.ts` and `apps/web/src/publish/client.ts` (`publish(pipe, signal)`, reusing `fetchWithTimeout`, `Result` and the error style of `src/medium/client.ts`; messages from contracts/ui-contract.md). Makes the client and guard tests pass
+- [x] T029 [P] [US1] Implement `apps/web/src/publish/keys.ts`: `saveKey(id, key)`, `readKey(id)`, `forgetKey(id)` over `localStorage` key `phantom-pipes:keys:v1` (`{ [id]: { manageKey, publishedAt } }`), every access in try/catch, returning `keyKept` instead of throwing. Makes `keys.test.ts` pass
+- [x] T030 [US1] Add `published: { readonly id: string } | null` and `setPublished` to `apps/web/src/editor/store.ts` (cleared by `replaceDocument` except for origin `draft`; undo and redo do not touch it), and the optional `published` field to the envelope in `apps/web/src/editor/draft.ts` (parse tolerates its absence; export excludes it). Makes T023 pass
+- [x] T031 [US1] Implement `apps/web/src/publish/store.ts` (the publish machine, a `publishId` per request) and `apps/web/src/publish/usePublish.ts` (orchestration: publish → `saveKey` → `setPublished` → announce). Makes `store.test.ts` pass
+- [x] T032 [US1] Implement `apps/web/src/components/PublishMenu.tsx` per contracts/ui-contract.md (`publish-open`, `publish-submit`, `publish-status`, `publish-link-*`, `publish-copy-*`, `publish-key`, `publish-message`) and mount it in `apps/web/src/components/TopBar.tsx` after the file menu, hidden in the narrow-screen mode. Makes T024 and T025 pass
 
 **Checkpoint**: A pipe can be published and its three links copied; the MVP is demoable
 (the links themselves are served from the next phases).
