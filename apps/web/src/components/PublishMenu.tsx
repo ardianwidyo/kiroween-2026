@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { useSecondsLeft } from '../lib/useSecondsLeft';
+import { CopyField } from './CopyField';
 import { useEditorStore } from '../editor/store';
 import { runLocalChecks } from '../pipe/checks';
 import { readKey } from '../publish/keys';
@@ -19,70 +21,8 @@ const LINK_ROWS: readonly { readonly name: keyof PublishLinks; readonly label: s
   { name: 'rss', label: 'RSS feed' },
 ];
 
-async function copyText(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    // Clipboard blocked: the field is still selectable by hand.
-  }
-}
-
 function hasSource(types: readonly string[]): boolean {
   return types.some((type) => type.startsWith('source.'));
-}
-
-function useSecondsLeft(retryAt: number | undefined): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (retryAt === undefined) return;
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [retryAt]);
-  return retryAt === undefined ? 0 : Math.max(0, Math.ceil((retryAt - now) / 1000));
-}
-
-interface CopyFieldProps {
-  readonly testId: string;
-  readonly label: string;
-  readonly value: string;
-  readonly onCopied: () => void;
-}
-
-function CopyField({ testId, label, value, onCopied }: CopyFieldProps) {
-  return (
-    <div className="flex items-center gap-2">
-      <label className="text-xs text-mist w-20 shrink-0" htmlFor={`${testId}-field`}>
-        {label}
-      </label>
-      <input
-        id={`${testId}-field`}
-        readOnly
-        value={value}
-        data-testid={testId}
-        onFocus={(e) => {
-          e.currentTarget.select();
-        }}
-        className="flex-1 min-w-0 bg-raised text-bone border border-mist/40 rounded px-2 py-1 text-xs"
-      />
-      <button
-        type="button"
-        data-testid={testId
-          .replace('publish-link-', 'publish-copy-')
-          .replace(/^publish-key$/, 'publish-copy-key')}
-        aria-label={`Copy ${label}`}
-        onClick={() => {
-          void copyText(value).then(onCopied);
-        }}
-        className={BUTTON}
-      >
-        Copy
-      </button>
-    </div>
-  );
 }
 
 export function PublishMenu() {
@@ -177,6 +117,7 @@ export function PublishMenu() {
                 <CopyField
                   key={row.name}
                   testId={`publish-link-${row.name}`}
+                  copyTestId={`publish-copy-${row.name}`}
                   label={row.label}
                   value={machine.result.links[row.name]}
                   onCopied={copied}
@@ -184,6 +125,7 @@ export function PublishMenu() {
               ))}
               <CopyField
                 testId="publish-key"
+                copyTestId="publish-copy-key"
                 label="Manage key"
                 value={machine.result.manageKey}
                 onCopied={copied}

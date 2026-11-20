@@ -1,7 +1,15 @@
 import type { Pipe } from '../pipe/schema';
 import type { Result } from '../run/client';
 import type { ValidationIssue } from '../run/guards';
-import { isPublishResponse, readErrorBody, type PublishResponse } from './guards';
+import {
+  isPublishedPipe,
+  isPublishResponse,
+  isSharedRun,
+  readErrorBody,
+  type PublishedPipe,
+  type PublishResponse,
+  type SharedRun,
+} from './guards';
 
 export type PublishErrorKind =
   | 'network'
@@ -9,6 +17,7 @@ export type PublishErrorKind =
   | 'refused'
   | 'too_large'
   | 'rate_limited'
+  | 'gone'
   | 'store_unavailable'
   | 'server'
   | 'bad_response'
@@ -28,11 +37,15 @@ export const PUBLISH_MESSAGES = {
   network: 'The service cannot be reached.',
   timeout: 'The service took too long. Try again.',
   too_large: 'This pipe is too heavy to publish. Remove some nodes.',
+  gone: 'This pipe has been laid to rest.',
   store_unavailable: 'The crypt is unreachable. Try again in a few minutes.',
   server: 'The spirits are restless — try again in a moment',
   bad_response: 'The spirits are restless — try again in a moment',
-  aborted: 'Publishing cancelled.',
+  aborted: 'Cancelled.',
 } as const;
+
+/** What the request is for: it decides the wording of the rate-limit message. */
+type Subject = 'publications' | 'runs' | 'requests';
 
 function fail(error: PublishServiceError): Result<never, PublishServiceError> {
   return { ok: false, error };
@@ -46,25 +59,23 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-async function errorFor(response: Response): Promise<PublishServiceError> {
+async function errorFor(response: Response, subject: Subject): Promise<PublishServiceError> {
   const body = readErrorBody(await readJson(response));
   switch (response.status) {
+    case 404:
+      return { kind: 'gone', message: PUBLISH_MESSAGES.gone };
     case 413:
       return { kind: 'too_large', message: PUBLISH_MESSAGES.too_large };
     case 422: {
       const issues = body?.issues ?? [];
       const first = issues[0]?.message ?? 'It could not be read.';
-      return {
-        kind: 'refused',
-        message: `The service refused this pipe: ${first}`,
-        issues,
-      };
+      return { kind: 'refused', message: `The service refused this pipe: ${first}`, issues };
     }
     case 429: {
       const seconds = body?.retryAfterSeconds ?? DEFAULT_WAIT_SECONDS;
       return {
         kind: 'rate_limited',
-        message: `Too many publications. Try again in ${String(seconds)} seconds.`,
+        message: `Too many ${subject}. Try again in ${String(seconds)} seconds.`,
         retryAt: Date.now() + seconds * 1000,
       };
     }
@@ -75,10 +86,13 @@ async function errorFor(response: Response): Promise<PublishServiceError> {
   }
 }
 
-export async function publish(
-  pipe: Pipe,
+async function request<T>(
+  url: string,
+  init: RequestInit,
+  accepts: (value: unknown) => value is T,
+  subject: Subject,
   signal?: AbortSignal,
-): Promise<Result<PublishResponse, PublishServiceError>> {
+): Promise<Result<T, PublishServiceError>> {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -92,15 +106,10 @@ export async function publish(
   signal?.addEventListener('abort', onCallerAbort, { once: true });
 
   try {
-    const response = await fetch('/api/published', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pipe }),
-      signal: controller.signal,
-    });
-    if (!response.ok) return fail(await errorFor(response));
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    if (!response.ok) return fail(await errorFor(response, subject));
     const data = await readJson(response);
-    if (!isPublishResponse(data)) {
+    if (!accepts(data)) {
       return fail({ kind: 'bad_response', message: PUBLISH_MESSAGES.bad_response });
     }
     return { ok: true, value: data };
@@ -112,4 +121,49 @@ export async function publish(
     clearTimeout(timer);
     signal?.removeEventListener('abort', onCallerAbort);
   }
+}
+
+export function publish(
+  pipe: Pipe,
+  signal?: AbortSignal,
+): Promise<Result<PublishResponse, PublishServiceError>> {
+  return request(
+    '/api/published',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pipe }),
+    },
+    isPublishResponse,
+    'publications',
+    signal,
+  );
+}
+
+/** The definition of a published pipe, for the share page and "Open a copy". */
+export function getPublished(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Result<PublishedPipe, PublishServiceError>> {
+  return request(
+    `/api/published/${encodeURIComponent(id)}`,
+    { method: 'GET' },
+    isPublishedPipe,
+    'requests',
+    signal,
+  );
+}
+
+/** Run a published pipe through the shared snapshot. */
+export function runPublished(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Result<SharedRun, PublishServiceError>> {
+  return request(
+    `/api/published/${encodeURIComponent(id)}/run`,
+    { method: 'POST' },
+    isSharedRun,
+    'runs',
+    signal,
+  );
 }

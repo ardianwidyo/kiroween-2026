@@ -15,6 +15,13 @@ from fastapi.testclient import TestClient
 from publish.service import PublishService
 from publish.store import StoreUnavailable
 from server.main import create_app
+from tests.integration.fake_world import (
+    ARXIV,
+    HN,
+    FakeWorld,
+    client_with_world,
+    publish_fixture,
+)
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "publish"
 OFF = {"PHANTOM_MEDIUM_PROVIDER": "off"}
@@ -144,3 +151,85 @@ def test_nothing_secret_or_pipe_shaped_is_logged_or_returned_twice(
     assert "pipe-text-marker-98765" not in ours
     assert body["manageKey"] not in ours
     assert body["id"] in ours
+
+
+# --- US3: the definition and the shared run, for the share page -------------------------------
+
+GONE = {"error": {"code": "pipe_gone", "message": "This pipe has been laid to rest."}}
+
+
+@pytest.fixture
+def world() -> FakeWorld:
+    return FakeWorld()
+
+
+@pytest.fixture
+def shared(public_resolver: Any, world: FakeWorld) -> Iterator[TestClient]:
+    yield from client_with_world(public_resolver, world)
+
+
+def test_get_returns_the_definition_and_never_the_key_or_its_digest(shared: TestClient) -> None:
+    published = shared.post(
+        "/api/published",
+        json={"pipe": json.loads((FIXTURES / "pipe_two_sources.json").read_text())},
+    ).json()
+
+    response = shared.get(f"/api/published/{published['id']}")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"id", "pipe", "publishedAt", "updatedAt", "links"}
+    assert body["pipe"]["name"] == "Two Sources"
+    assert body["links"] == published["links"]
+    assert published["manageKey"] not in response.text
+    assert "key_hash" not in response.text and "keyHash" not in response.text
+
+
+@pytest.mark.parametrize("pipe_id", ["zzzzzzzzzzzz", "NOTVALID123", "a2b3c4d5e6f1"])
+def test_get_of_an_unknown_or_malformed_id_is_the_one_404(shared: TestClient, pipe_id: str) -> None:
+    response = shared.get(f"/api/published/{pipe_id}")
+
+    assert response.status_code == 404
+    assert response.json() == GONE
+
+
+def test_run_returns_the_shared_snapshot_and_matches_the_feed(shared: TestClient) -> None:
+    pipe_id = publish_fixture(shared)
+
+    run = shared.post(f"/api/published/{pipe_id}/run")
+    feed = shared.get(f"/p/{pipe_id}.json").json()
+
+    assert run.status_code == 200
+    body = run.json()
+    assert set(body) == {"result", "producedAt", "ageSeconds", "truncated"}
+    assert set(body["result"]) >= {"output", "nodes", "durationMs", "startedAt"}
+    assert body["result"]["output"] == feed["items"]  # SC-002: one run, the same items
+    assert body["producedAt"] == feed["producedAt"]
+    assert 0 <= body["ageSeconds"] <= 240
+    assert body["truncated"] is False
+
+
+def test_a_run_where_every_source_failed_is_still_200(shared: TestClient, world: FakeWorld) -> None:
+    world.failing.update({HN, ARXIV})
+    pipe_id = publish_fixture(shared)
+
+    response = shared.post(f"/api/published/{pipe_id}/run")
+
+    assert response.status_code == 200
+    statuses = {n["status"] for n in response.json()["result"]["nodes"].values()}
+    assert "error" in statuses
+
+
+def test_run_of_an_unknown_id_is_the_one_404(shared: TestClient) -> None:
+    response = shared.post("/api/published/zzzzzzzzzzzz/run")
+
+    assert response.status_code == 404 and response.json() == GONE
+
+
+def test_the_21st_run_in_a_minute_is_rate_limited(shared: TestClient) -> None:
+    pipe_id = publish_fixture(shared)
+
+    codes = [shared.post(f"/api/published/{pipe_id}/run").status_code for _ in range(21)]
+
+    assert codes[:20] == [200] * 20
+    assert codes[20] == 429

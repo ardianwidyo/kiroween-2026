@@ -1,4 +1,10 @@
-import { isValidationIssue, type ValidationIssue } from '../run/guards';
+import type { Pipe } from '../pipe/schema';
+import {
+  isRunResult,
+  isValidationIssue,
+  type RunResult,
+  type ValidationIssue,
+} from '../run/guards';
 
 export interface PublishLinks {
   readonly page: string;
@@ -55,4 +61,42 @@ export function readErrorBody(v: unknown): PublishErrorBody | null {
       : {}),
     ...(issues.length > 0 ? { issues } : {}),
   };
+}
+
+export interface PublishedPipe {
+  readonly id: string;
+  readonly pipe: Pipe;
+  readonly publishedAt: string;
+  readonly updatedAt: string;
+  readonly links: PublishLinks;
+}
+
+export interface SharedRun {
+  readonly result: RunResult;
+  readonly producedAt: string;
+  readonly ageSeconds: number;
+  readonly truncated: boolean;
+}
+
+export function isPublishedPipe(v: unknown): v is PublishedPipe {
+  return (
+    isObject(v) &&
+    isText(v['id']) &&
+    isObject(v['pipe']) &&
+    isText(v['publishedAt']) &&
+    isText(v['updatedAt']) &&
+    isLinks(v['links'])
+  );
+}
+
+export function isSharedRun(v: unknown): v is SharedRun {
+  return (
+    isObject(v) &&
+    isRunResult(v['result']) &&
+    isText(v['producedAt']) &&
+    typeof v['ageSeconds'] === 'number' &&
+    Number.isFinite(v['ageSeconds']) &&
+    v['ageSeconds'] >= 0 &&
+    typeof v['truncated'] === 'boolean'
+  );
 }

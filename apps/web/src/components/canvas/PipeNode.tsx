@@ -18,6 +18,8 @@ export interface PipeNodeData extends Record<string, unknown> {
   readonly materialize: boolean;
   /** True for a source whose address the medium chose from the feed catalog. */
   readonly fromCatalog?: boolean;
+  /** True on the share page: a cursed node shows no way to fix it. */
+  readonly readOnly?: boolean;
   readonly error?: NodeError;
   readonly issueCode?: string;
   readonly issuePath?: string;
@@ -76,6 +78,7 @@ export function PipeNodeCard({
           code={data.error?.code ?? data.issueCode ?? 'error'}
           path={data.issuePath}
           selected={selected}
+          readOnly={data.readOnly === true}
         />
         {showOutputHandle && (
           <Handle

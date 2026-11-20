@@ -176,7 +176,7 @@ state, and check the same items in both, a valid RSS, and a clear answer for an 
 
 ### Tests for User Story 2 (write first, MUST fail)
 
-- [ ] T033 [P] [US2] Unit tests in `apps/api/tests/unit/publish/test_rss.py`:
+- [x] T033 [P] [US2] Unit tests in `apps/api/tests/unit/publish/test_rss.py`:
   - the output is well-formed XML and `feedparser` reads it with no errors (`bozo` false)
   - the channel has the pipe's `title` and `description`, a `link` to the share page, a `lastBuildDate` from `producedAt` and a `generator`
   - each item has `title`, `description` (the summary), an RFC 822 `pubDate`, and a `guid` with `isPermaLink="false"` that is the SHA-1 of link and title and is identical on two runs
@@ -184,15 +184,15 @@ state, and check the same items in both, a valid RSS, and a clear answer for an 
   - a missing item title becomes "(untitled)"; a missing date leaves out `pubDate`
   - `items_hostile.json`: no element or attribute is created from item text; reading the feed back gives the same text, minus characters XML 1.0 forbids; 5,000 emoji survive
   - an empty output gives a valid channel with no `item`
-- [ ] T034 [P] [US2] Unit tests in `apps/api/tests/unit/publish/test_json_feed.py`: the body has exactly `pipe` (`id`, `name`, `description`, `url`), `producedAt`, `itemCount`, `truncated`, `items`, `failedSources`; `itemCount` equals the number of items; `failedSources` lists `nodeId`, `label`, `message`; `producedAt` is the snapshot's time, not the request's; every item `link` is `null` or an `http(s)` address, so a `javascript:` or `data:` link is served as `null`
-- [ ] T035 [P] [US2] Hypothesis properties in `apps/api/tests/property/test_publish_props.py`:
+- [x] T034 [P] [US2] Unit tests in `apps/api/tests/unit/publish/test_json_feed.py`: the body has exactly `pipe` (`id`, `name`, `description`, `url`), `producedAt`, `itemCount`, `truncated`, `items`, `failedSources`; `itemCount` equals the number of items; `failedSources` lists `nodeId`, `label`, `message`; `producedAt` is the snapshot's time, not the request's; every item `link` is `null` or an `http(s)` address, so a `javascript:` or `data:` link is served as `null`
+- [x] T035 [P] [US2] Hypothesis properties in `apps/api/tests/property/test_publish_props.py`:
   - for any items (`st.text` for every field, including control characters, `<`, `&`, `]]>` and emoji) the RSS parses with `xml.etree` and with `feedparser`, and no item text is turned into markup
   - the number of items is at most 100 for any output length
   - every `link` element in the RSS is an `http(s)` address
   - the JSON feed is valid JSON that round-trips
   - every `link` in the JSON feed is `null` or an `http(s)` address, for any item text
   - (ids and keys: the properties of T008 also run here at 500 examples)
-- [ ] T036 [P] [US2] Integration tests in `apps/api/tests/integration/test_api_feeds.py` (published through the service, sources mocked with `respx`):
+- [x] T036 [P] [US2] Integration tests in `apps/api/tests/integration/test_api_feeds.py` (published through the service, sources mocked with `respx`):
   - `/p/{id}.json` and `/p/{id}.rss` return the same items, with `Cache-Control: public, max-age=60`, the right `Content-Type`, `Access-Control-Allow-Origin: *` and `X-Robots-Tag: noindex` (the 404, 429 and 503 answers carry the last two as well)
   - a never-existed id, a malformed id (`/p/NOTVALID123.json`) and an unpublished id give **identical** 404 `pipe_gone` bodies and headers (`no-store`)
   - partial failure gives 200 with the healthy items and `failedSources`; the RSS carries items only
@@ -206,9 +206,9 @@ state, and check the same items in both, a valid RSS, and a clear answer for an 
 
 ### Implementation for User Story 2
 
-- [ ] T037 [US2] Implement `apps/api/publish/rss.py` per research R7: RSS 2.0 built with `xml.etree.ElementTree` (it escapes text itself), characters forbidden by XML 1.0 removed first, `http(s)`-only item links, RFC 822 dates through `email.utils.format_datetime`, the SHA-1 `guid`. Makes T033 and the RSS properties pass
-- [ ] T038 [P] [US2] Implement `apps/api/publish/json_feed.py`: `Snapshot` → the JSON body of contracts/feeds.md; an item `link` that is not an `http` or `https` address becomes `null`. Makes T034 pass
-- [ ] T039 [US2] Implement `apps/api/server/routes_feeds.py`: `GET /p/{pipe_id}.json` and `GET /p/{pipe_id}.rss` with `FEED_LIMIT`, the id check, the snapshot cache, the status table of contracts/feeds.md (404 `pipe_gone`, 429, 503 `feed_unavailable`, 503 `store_unavailable`), the headers (`Cache-Control`, `X-Robots-Tag: noindex`, `Access-Control-Allow-Origin: *` on these routes only), using `PublishService.open` and `snapshot_of` from T026, the throttled `touch`, and one log line per answer (action, id, outcome, duration). Add `PHANTOM_PUBLIC_URL` use for the channel link. Include the router in `main.py`. Makes T036 and T035 pass
+- [x] T037 [US2] Implement `apps/api/publish/rss.py` per research R7: RSS 2.0 built with `xml.etree.ElementTree` (it escapes text itself), characters forbidden by XML 1.0 removed first, `http(s)`-only item links, RFC 822 dates through `email.utils.format_datetime`, the SHA-1 `guid`. Makes T033 and the RSS properties pass
+- [x] T038 [P] [US2] Implement `apps/api/publish/json_feed.py`: `Snapshot` → the JSON body of contracts/feeds.md; an item `link` that is not an `http` or `https` address becomes `null`. Makes T034 pass
+- [x] T039 [US2] Implement `apps/api/server/routes_feeds.py`: `GET /p/{pipe_id}.json` and `GET /p/{pipe_id}.rss` with `FEED_LIMIT`, the id check, the snapshot cache, the status table of contracts/feeds.md (404 `pipe_gone`, 429, 503 `feed_unavailable`, 503 `store_unavailable`), the headers (`Cache-Control`, `X-Robots-Tag: noindex`, `Access-Control-Allow-Origin: *` on these routes only), using `PublishService.open` and `snapshot_of` from T026, the throttled `touch`, and one log line per answer (action, id, outcome, duration). Add `PHANTOM_PUBLIC_URL` use for the channel link. Include the router in `main.py`. Makes T036 and T035 pass
 
 **Checkpoint**: Published pipes are readable by anyone as JSON and RSS; SC-002, SC-003 and
 SC-006 (API side) hold.
@@ -226,27 +226,27 @@ appear.
 
 ### Tests for User Story 3 (write first, MUST fail)
 
-- [ ] T040 [P] [US3] Integration tests in `apps/api/tests/integration/test_api_publish.py` (US3 part):
+- [x] T040 [P] [US3] Integration tests in `apps/api/tests/integration/test_api_publish.py` (US3 part):
   - `GET /api/published/{id}` gives 200 with `id`, `pipe`, `publishedAt`, `updatedAt` and `links`, and never the manage key or its digest; an unknown id gives the same 404 `pipe_gone` as the feeds
   - `POST /api/published/{id}/run` gives 200 with `result` (the shape of `POST /api/pipes/run`), `producedAt`, `ageSeconds` and `truncated`; its `result.output` equals the feed's items for the same snapshot (SC-002); a run where every source failed is still 200 here
   - the run endpoint obeys the existing run limit (429 on the 21st in a minute) and returns `404 pipe_gone` for an unknown id
-- [ ] T041 [P] [US3] Tests in `apps/api/tests/unit/publish/test_static.py`: with a temporary `dist` folder, `/` and `/p/a2b3c4d5e6f7` return `index.html`; `/assets/app.js` returns the file; `/api/nope` still returns the JSON 404; `/p/a2b3c4d5e6f7.json` is still the feed route; a `..` path never leaves the folder; when the folder does not exist, nothing is mounted and the API is unchanged
-- [ ] T042 [P] [US3] Web unit and component tests:
+- [x] T041 [P] [US3] Tests in `apps/api/tests/unit/publish/test_static.py`: with a temporary `dist` folder, `/` and `/p/a2b3c4d5e6f7` return `index.html`; `/assets/app.js` returns the file; `/api/nope` still returns the JSON 404; `/p/a2b3c4d5e6f7.json` is still the feed route; a `..` path never leaves the folder; when the folder does not exist, nothing is mounted and the API is unchanged
+- [x] T042 [P] [US3] Web unit and component tests:
   - `apps/web/src/publish/client.test.ts` (extend): `getPublished(id)` and `runPublished(id)` map 200, 404 (`gone`), 429, 503 and offline
   - `apps/web/src/share/sharedRunner.test.ts`: latest-wins for repeated runs; a result fills the run store with the shape the editor's display code expects
   - `apps/web/src/components/TombstoneCard.test.tsx` (extend): with `readOnly`, no Exorcise button and the sentence "This page is read-only. Open a copy in the editor to fix it."
   - `apps/web/src/share/SharePage.test.tsx`: loading → ready, gone ("This pipe has been laid to rest." with a link home), unavailable with Try again; Run shows statuses, the output list and "As of N seconds ago"; there is no palette, side panel, Publish or editing control; the JSON and RSS links have Copy buttons; all item text is plain text and links are clickable only for web addresses
   - `apps/web/src/main.test.tsx`: `/p/a2b3c4d5e6f7` renders the share page, `/p/a2b3c4d5e6f7.json`-like and any other path render the editor
-- [ ] T043 [P] [US3] E2E test in `apps/web/tests/e2e/us10-share-page.spec.ts` with the endpoints mocked: open `/p/{id}` and see the name, description and graph with no palette or side panel; nodes cannot be dragged, connected or deleted, but the graph pans and zooms; Run shows statuses and items; a cursed node shows its message and the read-only note and no Exorcise; a gone link shows the "laid to rest" page; at phone width Run works with no sideways scrolling; hostile item text appears as plain text and a `javascript:` link is not clickable; the name and graph are visible within 3 seconds of loading with the mocked API delayed by 300 ms (SC-004); with `localStorage` throwing the page still loads and runs (FR-022); the page has `<meta name="robots" content="noindex">`; axe reports 0 violations in each of these states (SC-008)
+- [x] T043 [P] [US3] E2E test in `apps/web/tests/e2e/us10-share-page.spec.ts` with the endpoints mocked: open `/p/{id}` and see the name, description and graph with no palette or side panel; nodes cannot be dragged, connected or deleted, but the graph pans and zooms; Run shows statuses and items; a cursed node shows its message and the read-only note and no Exorcise; a gone link shows the "laid to rest" page; at phone width Run works with no sideways scrolling; hostile item text appears as plain text and a `javascript:` link is not clickable; the name and graph are visible within 3 seconds of loading with the mocked API delayed by 300 ms (SC-004); with `localStorage` throwing the page still loads and runs (FR-022); the page has `<meta name="robots" content="noindex">`; axe reports 0 violations in each of these states (SC-008)
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Add the two endpoints in `apps/api/server/routes_publish.py` (they use `PublishService.open` and `snapshot_of` from T026): `GET /api/published/{id}` (the existing read limit) and `POST /api/published/{id}/run` (the existing run limit; reads the shared snapshot and returns `ageSeconds`). Makes T040 pass
-- [ ] T045 [US3] Implement `apps/api/server/static.py` per research R13: when `PHANTOM_WEB_DIST` (default `apps/web/dist`) exists, serve its files and answer any other `GET` that is not under `/api` and not a feed path with `index.html`; mount it **after** the routers in `main.py`. Makes T041 pass
-- [ ] T046 [P] [US3] Add `getPublished` and `runPublished` (and their guards) to `apps/web/src/publish/client.ts` and `apps/web/src/publish/guards.ts`
-- [ ] T047 [US3] Add a `readOnly` flag to `apps/web/src/components/canvas/PipeNode.tsx` (`PipeNodeData`) and `apps/web/src/components/TombstoneCard.tsx`; `PipeCanvas` sets it from its `viewOnly` prop. With the flag, the Exorcise button is replaced by the read-only sentence. Make sure `PipeCanvas viewOnly` blocks dragging, connecting, deleting and the editor's keyboard shortcuts
-- [ ] T048 [US3] Implement `apps/web/src/share/sharedRunner.ts`: run through `runPublished` into the existing run store (`setRunning`, `setDone`, `setFailed`, `setCooldown`) with the latest-wins rule of `src/run/runner.ts`, and keep `producedAt` and `ageSeconds` for the "As of" note
-- [ ] T049 [US3] Implement `apps/web/src/share/ShareHeader.tsx` and `apps/web/src/share/SharePage.tsx` per contracts/ui-contract.md (`share-title`, `share-description`, `share-run`, `share-status`, `share-age`, `share-link-*`, `share-copy`, `share-readonly`, `share-gone`, `share-unavailable`): load the definition, put it into the editor store with `replaceDocument` (origin `example`, so it is never saved as the visitor's draft), render `PipeCanvas viewOnly`, the existing `OutputRegion`, announce "Loaded 'name' with N nodes." and the run outcomes, and set `<meta name="robots" content="noindex">` while mounted. Route `/p/{id}` to it in `apps/web/src/main.tsx` (pattern `^/p/([a-z2-7]{12})$`; every other path renders `App`). Makes T042 and T043 pass
+- [x] T044 [US3] Add the two endpoints in `apps/api/server/routes_publish.py` (they use `PublishService.open` and `snapshot_of` from T026): `GET /api/published/{id}` (the existing read limit) and `POST /api/published/{id}/run` (the existing run limit; reads the shared snapshot and returns `ageSeconds`). Makes T040 pass
+- [x] T045 [US3] Implement `apps/api/server/static.py` per research R13: when `PHANTOM_WEB_DIST` (default `apps/web/dist`) exists, serve its files and answer any other `GET` that is not under `/api` and not a feed path with `index.html`; mount it **after** the routers in `main.py`. Makes T041 pass
+- [x] T046 [P] [US3] Add `getPublished` and `runPublished` (and their guards) to `apps/web/src/publish/client.ts` and `apps/web/src/publish/guards.ts`
+- [x] T047 [US3] Add a `readOnly` flag to `apps/web/src/components/canvas/PipeNode.tsx` (`PipeNodeData`) and `apps/web/src/components/TombstoneCard.tsx`; `PipeCanvas` sets it from its `viewOnly` prop. With the flag, the Exorcise button is replaced by the read-only sentence. Make sure `PipeCanvas viewOnly` blocks dragging, connecting, deleting and the editor's keyboard shortcuts
+- [x] T048 [US3] Implement `apps/web/src/share/sharedRunner.ts`: run through `runPublished` into the existing run store (`setRunning`, `setDone`, `setFailed`, `setCooldown`) with the latest-wins rule of `src/run/runner.ts`, and keep `producedAt` and `ageSeconds` for the "As of" note
+- [x] T049 [US3] Implement `apps/web/src/share/ShareHeader.tsx` and `apps/web/src/share/SharePage.tsx` per contracts/ui-contract.md (`share-title`, `share-description`, `share-run`, `share-status`, `share-age`, `share-link-*`, `share-copy`, `share-readonly`, `share-gone`, `share-unavailable`): load the definition, put it into the editor store with `replaceDocument` (origin `example`, so it is never saved as the visitor's draft), render `PipeCanvas viewOnly`, the existing `OutputRegion`, announce "Loaded 'name' with N nodes." and the run outcomes, and set `<meta name="robots" content="noindex">` while mounted. Route `/p/{id}` to it in `apps/web/src/main.tsx` (pattern `^/p/([a-z2-7]{12})$`; every other path renders `App`). Makes T042 and T043 pass
 
 **Checkpoint**: The tombstone URL works on desktop and phone; the demo's closing scene
 (SC-009) can be shown.
