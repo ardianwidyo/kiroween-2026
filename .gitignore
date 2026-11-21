@@ -35,3 +35,4 @@ data/
 # OS / editor
 .DS_Store
 Thumbs.db
+.deploy-vercel/
