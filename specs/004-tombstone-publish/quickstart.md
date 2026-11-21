@@ -140,6 +140,23 @@ cursed node, copying, and clearing the browser storage are covered by the automa
 (`test_rss.py`, `test_api_feeds.py`, `us10-share-page.spec.ts`, `us9-publish-manage.spec.ts`) with
 fake sources; they were **not** repeated by hand.
 
+### W3C feed validator (T066, SC-002), run 2026-11-21
+
+A small synthetic feed made by this project's own RSS renderer (three items, including a title
+with `]]>` and `<script>` text, a `javascript:` link and an emoji; no project data) was sent to the
+W3C Feed Validation Service (`validator.w3.org/feed/check.cgi`, as raw data):
+
+- **Result: "This is a valid RSS feed." No errors, no warnings.**
+- First run, two recommendations: (1) *Missing atom:link rel="self"* and (2) *title should not
+  contain HTML: script*. Recommendation 1 was real, so `render_rss` now adds `atom:link rel="self"`
+  (tests in `test_rss.py`). Recommendation 2 is the deliberately hostile test item: its text is
+  escaped, never markup, and the validator is only noting that a title mentions `script`.
+- Second run, after the change: still valid; the only recommendations are (2) again and
+  *Self reference doesn't match document location*, which is expected because the document was
+  given as pasted text, not fetched from the address in `atom:link`.
+- **Still to do once, from a deployed or tunnelled address:** validate a real
+  `/p/{id}.rss` by URL, so the self reference can match its location.
+
 ### Not done (and why)
 
 - **Section 5 and the phone check by hand**: the share page was tested at 375 px wide in Chromium
@@ -148,7 +165,5 @@ fake sources; they were **not** repeated by hand.
   available, so the PostgreSQL store contract was not run; only SQLite was.
 - **`tests/live/test_published_feed.py`**: collected but not run (it uses the real network and
   the three example sources).
-- **W3C feed validator (T066, SC-002)**: not run. It is an online service that needs a public URL
-  or pasted feed text; do it once from a deployed or tunnelled address and record the result here.
 - **Demo timing (SC-009, section 8)**: not timed by hand. The automated flow publishes in 3 actions
   or fewer and shows the links well inside 10 seconds with the API delayed by 500 ms (SC-001).
