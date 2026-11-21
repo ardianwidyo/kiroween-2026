@@ -1,4 +1,4 @@
-# Phantom Pipes: the built web app and the API in one image (used by render.yaml).
+# Phantom Pipes: the built web app and the API in one image (Hugging Face Space or Render).
 
 FROM node:22-slim AS web
 WORKDIR /repo
@@ -16,4 +16,4 @@ COPY --from=web /repo/apps/web/dist apps/web/dist
 
 # No AI credentials on a public demo: the example séances still work from their saved answers.
 ENV PHANTOM_MEDIUM_PROVIDER=off
-CMD ["sh", "-c", "uv run --no-sync fastapi run apps/api/server/main.py --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["sh", "-c", "/app/.venv/bin/fastapi run apps/api/server/main.py --host 0.0.0.0 --port ${PORT:-7860}"]
