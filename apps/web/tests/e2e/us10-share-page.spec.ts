@@ -238,3 +238,137 @@ test('US10: the page asks search engines not to index it', async ({ page }) => {
 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
+
+async function mockEditorApi(page: Page, writes: string[]): Promise<void> {
+  await page.route('**/api/pipes', (route) => route.fulfill(json({ pipes: [] })));
+  await page.route('**/api/medium/status', (route) =>
+    route.fulfill(
+      json({
+        available: false,
+        reason: 'not_configured',
+        provider: 'off',
+        maxRequestLength: 500,
+        examples: [],
+      }),
+    ),
+  );
+  await page.route('**/api/pipes/run', (route) => route.fulfill(json(sharedRun.result)));
+  await page.route(`**/api/published/${ID}`, async (route) => {
+    if (route.request().method() !== 'GET') writes.push(route.request().method());
+    await route.fulfill(json(definition));
+  });
+}
+
+test('US10: Open a copy leads to the editor with the same pipe, unlinked from the shared one', async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  await mockEditorApi(page, writes);
+  await mockApi(page);
+  await page.goto(`/p/${ID}`);
+  await expect(page.getByTestId('share-title')).toBeVisible();
+
+  await page.getByTestId('share-copy').click();
+
+  await expect(page.getByLabel('Pipe name')).toHaveValue('Two Sources');
+  await expect(page.getByTestId('pipe-node-card-hn')).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  expect(page.url()).not.toContain('copy=');
+
+  await page.getByLabel('Pipe name').fill('My own version');
+  await expect(page.getByLabel('Pipe name')).toHaveValue('My own version');
+  expect(writes).toEqual([]); // nothing was sent to the shared pipe
+  await page.goto(`/p/${ID}`);
+  await expect(page.getByTestId('share-title')).toHaveText('Two Sources');
+});
+
+test('US10: with unsaved work the replace confirmation appears and Ctrl+Z brings the earlier pipe back', async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  await mockEditorApi(page, writes);
+  await mockApi(page);
+  const mine = {
+    ...(readJson(
+      '../../../../packages/pipe-schema/examples/graveyard-shift-ai-news.json',
+    ) as object),
+    name: 'My Work',
+  };
+  await page.addInitScript((pipe) => {
+    if (!window.localStorage.getItem('phantom-pipes:draft:v1')) {
+      window.localStorage.setItem(
+        'phantom-pipes:draft:v1',
+        JSON.stringify({
+          format: 'phantom-pipes.editor/v1',
+          savedAt: new Date().toISOString(),
+          pipe,
+          layout: {},
+          settings: { livePreview: true },
+        }),
+      );
+    }
+  }, mine);
+  await page.goto(`/p/${ID}`);
+  await expect(page.getByTestId('share-title')).toBeVisible();
+
+  await page.getByTestId('share-copy').click();
+
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Replace current pipe?');
+  await dialog.getByRole('button', { name: 'Open the copy' }).click();
+  await expect(page.getByLabel('Pipe name')).toHaveValue('Two Sources');
+
+  await page.locator('body').press('Control+z');
+
+  await expect(page.getByLabel('Pipe name')).toHaveValue('My Work');
+});
+
+test('US10 a11y: the share page works from the keyboard alone', async ({ page }) => {
+  await mockApi(page);
+  await page.goto(`/p/${ID}`);
+  await expect(page.getByTestId('share-title')).toBeVisible();
+
+  await page.getByTestId('share-run').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('share-age')).toHaveText('As of 42 seconds ago');
+  await expect(page.getByTestId('share-announcer')).toHaveText('Run finished: 2 items');
+
+  await page.getByTestId('share-copy-json').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('share-announcer')).toHaveText('Copied');
+
+  // The output list is reachable and readable by keyboard.
+  await page.getByTestId('share-run').focus();
+  const reached = new Set<string>();
+  for (let i = 0; i < 25; i += 1) {
+    await page.keyboard.press('Tab');
+    reached.add(
+      (await page.evaluate(() =>
+        document.activeElement?.closest('[data-testid]')?.getAttribute('data-testid'),
+      )) ?? '',
+    );
+  }
+  expect([...reached].some((id) => id.startsWith('output') || id.includes('item'))).toBe(true);
+});
+
+test('US10 a11y: focus is visible, reduced motion works, and axe finds nothing in each state', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockApi(page);
+  await page.goto(`/p/${ID}`);
+  await expect(page.getByTestId('share-title')).toBeVisible();
+
+  await page.getByTestId('share-run').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const outline = await page
+    .getByTestId('share-run')
+    .evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).not.toBe('none');
+  await noViolations(page);
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('share-age')).toBeVisible();
+  await noViolations(page);
+});

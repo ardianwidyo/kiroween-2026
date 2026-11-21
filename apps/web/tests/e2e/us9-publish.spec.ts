@@ -135,3 +135,68 @@ test('US9: axe finds no violations on the open panel and after a publish', async
   await expect(page.getByTestId('publish-key')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('US9 a11y: a keyboard-only publish, with the focus back on the Publish button after closing', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByTestId('pipe-node-card-hn')).toBeVisible();
+
+  await page.getByTestId('publish-open').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Publish' })).toBeVisible();
+  await expect(page.getByTestId('publish-submit')).toBeFocused(); // the focus moved in
+
+  await page.keyboard.press('Enter'); // Publish
+  await expect(page.getByTestId('publish-key')).toBeVisible();
+
+  // Tab through the three links, their Copy buttons and the key; Copy by keyboard.
+  const stops: string[] = [];
+  for (let i = 0; i < 9; i += 1) {
+    await page.keyboard.press('Tab');
+    stops.push(
+      (await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))) ?? '',
+    );
+  }
+  expect(stops).toEqual(expect.arrayContaining(['publish-copy-page', 'publish-copy-json']));
+  await page.getByTestId('publish-copy-rss').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('publish-announcer')).toHaveText('Copied');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Publish' })).toHaveCount(0);
+  await expect(page.getByTestId('publish-open')).toBeFocused();
+});
+
+test('US9 a11y: focus is visible on the publish controls', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByTestId('pipe-node-card-hn')).toBeVisible();
+
+  await page.getByTestId('publish-open').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab'); // a keyboard move, so :focus-visible applies
+
+  const outline = await page
+    .getByTestId('publish-open')
+    .evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).not.toBe('none');
+});
+
+test('US9 a11y: with reduced motion the panel still works and axe finds nothing', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByTestId('pipe-node-card-hn')).toBeVisible();
+
+  await page.getByTestId('publish-open').click();
+  await page.getByTestId('publish-submit').click();
+
+  await expect(page.getByTestId('publish-key')).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations).toEqual(
+    [],
+  );
+});

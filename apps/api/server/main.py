@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import os
 from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
@@ -13,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
 from medium.setup import build_deps
+from publish.retention import run_retention
 from publish.setup import build_publish
 from server.errors import register_error_handlers
 from server.examples import load_examples
@@ -54,9 +57,13 @@ def create_app(
                 app.state.fetch_context,
             )
             app.state.publish = publish
+            retention = asyncio.create_task(run_retention(publish.store))
             try:
                 yield
             finally:
+                retention.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await retention
                 await publish.engine.dispose()
 
     app = FastAPI(
@@ -83,8 +90,8 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[os.environ.get("PHANTOM_WEB_ORIGIN", DEFAULT_WEB_ORIGIN)],
-        allow_methods=["GET", "POST"],
-        allow_headers=["content-type"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["content-type", "x-manage-key"],
     )
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=MAX_BODY_BYTES)
     return app

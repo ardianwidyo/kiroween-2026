@@ -71,6 +71,11 @@ export interface EditorState {
    * undo brings the previous document back.
    */
   summonDocument: (doc: { readonly pipe: Pipe }) => void;
+  /**
+   * Show a copy of a published pipe. Like summonDocument the undo history is kept, so one undo
+   * brings the previous document back; the copy is not linked to the published one.
+   */
+  copyDocument: (doc: { readonly pipe: Pipe }) => void;
   commit: (nextDoc: EditorDoc, options: { readonly pipeChanged: boolean }) => void;
   select: (selection: Selection) => void;
   setLivePreview: (enabled: boolean) => void;
@@ -169,6 +174,22 @@ export const useEditorStore = create<EditorState>()(
           dirtySinceLoad: true,
           lastOrigin: 'seance',
           materializeToken: state.materializeToken + 1,
+          restoredAt: null,
+          toast: null,
+          published: null,
+        }));
+      },
+
+      copyDocument: (doc) => {
+        const pipe = structuredClone(doc.pipe);
+        set((state) => ({
+          pipe,
+          layout: sanitizeLayoutForPipe(pipe, {}),
+          selection: null,
+          revision: state.revision + 1,
+          previewRevision: state.previewRevision + 1,
+          dirtySinceLoad: true,
+          lastOrigin: 'import',
           restoredAt: null,
           toast: null,
           published: null,

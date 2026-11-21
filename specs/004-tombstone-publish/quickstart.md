@@ -98,3 +98,57 @@ still work. Then run `uv run pytest -m live apps/api/tests/live/test_postgres_st
 
 Publish, open the share link on a phone, press **Run**. It should take under 30 seconds on
 camera.
+
+## Results
+
+Recorded 2026-11-21 on Windows 11, Python 3.14 via `uv`, Node with Vite and Playwright (Chromium).
+
+### Section 1: automated gates (all green)
+
+| Gate | Result |
+|---|---|
+| `ruff check`, `ruff format --check`, `mypy apps/api` | clean (145 source files) |
+| `pytest apps/api/tests` | 588 passed, 10 skipped (the opt-in live tests are deselected) |
+| Coverage of `publish/` and `server/` | 96% |
+| Web `tsc --noEmit`, `eslint .` | clean |
+| Web `vitest` with coverage | 295 passed, 89.8% statements (`src/publish` 97%, `src/share` 97%, `PublishMenu` 98.7%) |
+| `npx playwright test` (all) | 49 passed (US9 publish and manage, US10 share page and copy, plus the earlier stories) |
+
+Three older timing-based property tests (runner and scheduler latest-wins) failed in one full
+parallel run and passed in every other run and when run alone; this feature does not touch them.
+
+### Sections 2, 3, 4 and 6: a real server over HTTP
+
+A real `uvicorn` process (temporary SQLite file, `PHANTOM_MEDIUM_PROVIDER=off`) was driven with
+`curl`, with the live Hacker News and arXiv feeds as sources (the "Two Sources" pipe):
+
+- `POST /api/published` gave an id, a 32-character key and three links.
+- `/p/{id}.json`: 200, `itemCount` 100 with `truncated: true` (the output was cut at 100),
+  headers `cache-control: public, max-age=60`, `access-control-allow-origin: *`,
+  `x-robots-tag: noindex`, `x-content-type-options: nosniff`, `referrer-policy: no-referrer`.
+- `/p/{id}.rss`: a well-formed RSS 2.0 channel with the same items; source HTML in a summary
+  appears as escaped text, not markup.
+- A never-existed id and a malformed id (`NOTVALID123`) gave the same 404 `pipe_gone` body
+  with `cache-control: no-store`.
+- `PUT` with no key, and `DELETE` with a wrong key: both `401 invalid_manage_key`.
+- `PUT` with the right key: 200. `DELETE` with the right key: 204; then the page endpoint, the
+  JSON feed and the RSS feed all answered 404.
+- The server log held no occurrence of the manage key.
+
+Hostile text (section 6), the failed-source cases (section 3), the 61st request, a read-only
+cursed node, copying, and clearing the browser storage are covered by the automated tests above
+(`test_rss.py`, `test_api_feeds.py`, `us10-share-page.spec.ts`, `us9-publish-manage.spec.ts`) with
+fake sources; they were **not** repeated by hand.
+
+### Not done (and why)
+
+- **Section 5 and the phone check by hand**: the share page was tested at 375 px wide in Chromium
+  (no sideways scroll, Run works, axe clean), not on a physical phone.
+- **Section 7 (PostgreSQL)** and `tests/live/test_postgres_store.py`: no `DATABASE_URL_TEST` was
+  available, so the PostgreSQL store contract was not run; only SQLite was.
+- **`tests/live/test_published_feed.py`**: collected but not run (it uses the real network and
+  the three example sources).
+- **W3C feed validator (T066, SC-002)**: not run. It is an online service that needs a public URL
+  or pasted feed text; do it once from a deployed or tunnelled address and record the result here.
+- **Demo timing (SC-009, section 8)**: not timed by hand. The automated flow publishes in 3 actions
+  or fewer and shows the links well inside 10 seconds with the API delayed by 500 ms (SC-001).

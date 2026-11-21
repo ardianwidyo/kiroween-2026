@@ -31,6 +31,8 @@ class FeedHeadersMiddleware:
                 headers = MutableHeaders(scope=message)
                 headers["Access-Control-Allow-Origin"] = "*"
                 headers["X-Robots-Tag"] = "noindex"
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["Referrer-Policy"] = "no-referrer"
                 headers["Cache-Control"] = CACHE_OK if message["status"] == 200 else CACHE_ERROR
             await send(message)
 

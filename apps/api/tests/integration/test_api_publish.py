@@ -233,3 +233,118 @@ def test_the_21st_run_in_a_minute_is_rate_limited(shared: TestClient) -> None:
 
     assert codes[:20] == [200] * 20
     assert codes[20] == 429
+
+
+# --- US4: update and unpublish with the manage key ---------------------------------------------
+
+KEY = "X-Manage-Key"
+INVALID_KEY = {
+    "error": {"code": "invalid_manage_key", "message": "That key does not open this pipe."}
+}
+
+
+def _publish_with_key(client: TestClient) -> tuple[str, str]:
+    body = client.post(
+        "/api/published", json={"pipe": json.loads((FIXTURES / "pipe_one_source.json").read_text())}
+    ).json()
+    return str(body["id"]), str(body["manageKey"])
+
+
+def _two_sources() -> dict[str, Any]:
+    return json.loads((FIXTURES / "pipe_two_sources.json").read_text())  # type: ignore[no-any-return]
+
+
+def test_update_with_the_key_keeps_the_links_and_serves_the_new_items(
+    shared: TestClient,
+) -> None:
+    pipe_id, key = _publish_with_key(shared)
+    before = shared.get(f"/p/{pipe_id}.json").json()
+    assert before["itemCount"] == 1 and before["pipe"]["name"] == "One Source"
+
+    response = shared.put(
+        f"/api/published/{pipe_id}", json={"pipe": _two_sources()}, headers={KEY: key}
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == pipe_id and body["pipe"]["name"] == "Two Sources"
+    assert set(body) == {"id", "pipe", "publishedAt", "updatedAt", "links"}
+    assert key not in response.text
+    after = shared.get(f"/p/{pipe_id}.json").json()
+    assert after["pipe"]["name"] == "Two Sources" and after["itemCount"] == 2
+    assert [i["title"] for i in after["items"]] != [i["title"] for i in before["items"]]
+    rss = shared.get(f"/p/{pipe_id}.rss").text
+    assert rss.count("<item>") == 2
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+@pytest.mark.parametrize("case", ["no_key", "wrong_key", "unknown_id", "malformed_id", "empty_key"])
+def test_every_key_failure_is_the_one_identical_401(
+    shared: TestClient, method: str, case: str
+) -> None:
+    pipe_id, _key = _publish_with_key(shared)
+    target = {"unknown_id": "zzzzzzzzzzzz", "malformed_id": "NOTVALID123"}.get(case, pipe_id)
+    headers = (
+        {}
+        if case == "no_key"
+        else {KEY: "" if case == "empty_key" else "not-the-key-at-all-1234567890ab"}
+    )
+    kwargs: dict[str, Any] = {"headers": headers}
+    if method == "put":
+        kwargs["json"] = {"pipe": _two_sources()}
+
+    response = getattr(shared, method)(f"/api/published/{target}", **kwargs)
+
+    assert response.status_code == 401
+    assert response.json() == INVALID_KEY
+    assert shared.get(f"/p/{pipe_id}.json").json()["pipe"]["name"] == "One Source"  # untouched
+
+
+def test_delete_with_the_key_makes_all_three_links_gone(shared: TestClient) -> None:
+    pipe_id, key = _publish_with_key(shared)
+
+    response = shared.delete(f"/api/published/{pipe_id}", headers={KEY: key})
+
+    assert response.status_code == 204 and response.content == b""
+    for path in (f"/api/published/{pipe_id}", f"/p/{pipe_id}.json", f"/p/{pipe_id}.rss"):
+        gone = shared.get(path)
+        assert gone.status_code == 404 and gone.json() == GONE
+
+
+def test_the_31st_management_request_in_an_hour_is_429(shared: TestClient) -> None:
+    pipe_id, _key = _publish_with_key(shared)
+
+    codes = [
+        shared.delete(f"/api/published/{pipe_id}", headers={KEY: "wrong"}).status_code
+        for _ in range(31)
+    ]
+
+    assert codes[:30] == [401] * 30
+    assert codes[30] == 429
+
+
+def test_update_with_an_invalid_pipe_is_422_and_the_old_version_keeps_being_served(
+    shared: TestClient,
+) -> None:
+    pipe_id, key = _publish_with_key(shared)
+    broken = _two_sources()
+    broken["edges"].append({"from": "out", "to": "hn"})
+
+    response = shared.put(f"/api/published/{pipe_id}", json={"pipe": broken}, headers={KEY: key})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_pipe"
+    assert any(i["code"] == "cycle" for i in response.json()["issues"])
+    assert shared.get(f"/p/{pipe_id}.json").json()["pipe"]["name"] == "One Source"
+
+
+def test_the_key_is_never_logged(shared: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    pipe_id, key = _publish_with_key(shared)
+
+    with caplog.at_level(logging.DEBUG):
+        shared.put(f"/api/published/{pipe_id}", json={"pipe": _two_sources()}, headers={KEY: key})
+        shared.delete(f"/api/published/{pipe_id}", headers={KEY: key})
+
+    ours = "\n".join(r.getMessage() for r in caplog.records if r.name.startswith("phantom_pipes"))
+    assert key not in ours
+    assert pipe_id in ours

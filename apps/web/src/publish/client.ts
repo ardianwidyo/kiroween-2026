@@ -18,6 +18,7 @@ export type PublishErrorKind =
   | 'too_large'
   | 'rate_limited'
   | 'gone'
+  | 'invalid_key'
   | 'store_unavailable'
   | 'server'
   | 'bad_response'
@@ -38,6 +39,7 @@ export const PUBLISH_MESSAGES = {
   timeout: 'The service took too long. Try again.',
   too_large: 'This pipe is too heavy to publish. Remove some nodes.',
   gone: 'This pipe has been laid to rest.',
+  invalid_key: 'That key does not open this pipe.',
   store_unavailable: 'The crypt is unreachable. Try again in a few minutes.',
   server: 'The spirits are restless — try again in a moment',
   bad_response: 'The spirits are restless — try again in a moment',
@@ -45,7 +47,7 @@ export const PUBLISH_MESSAGES = {
 } as const;
 
 /** What the request is for: it decides the wording of the rate-limit message. */
-type Subject = 'publications' | 'runs' | 'requests';
+type Subject = 'publications' | 'runs' | 'requests' | 'changes';
 
 function fail(error: PublishServiceError): Result<never, PublishServiceError> {
   return { ok: false, error };
@@ -62,6 +64,8 @@ async function readJson(response: Response): Promise<unknown> {
 async function errorFor(response: Response, subject: Subject): Promise<PublishServiceError> {
   const body = readErrorBody(await readJson(response));
   switch (response.status) {
+    case 401:
+      return { kind: 'invalid_key', message: PUBLISH_MESSAGES.invalid_key };
     case 404:
       return { kind: 'gone', message: PUBLISH_MESSAGES.gone };
     case 413:
@@ -164,6 +168,45 @@ export function runPublished(
     { method: 'POST' },
     isSharedRun,
     'runs',
+    signal,
+  );
+}
+
+const MANAGE_HEADER = 'X-Manage-Key';
+
+/** Replace a published pipe in place. The key travels only in the `X-Manage-Key` header. */
+export function updatePublished(
+  id: string,
+  pipe: Pipe,
+  manageKey: string,
+  signal?: AbortSignal,
+): Promise<Result<PublishedPipe, PublishServiceError>> {
+  return request(
+    `/api/published/${encodeURIComponent(id)}`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', [MANAGE_HEADER]: manageKey },
+      body: JSON.stringify({ pipe }),
+    },
+    isPublishedPipe,
+    'changes',
+    signal,
+  );
+}
+
+const isEmptyBody = (value: unknown): value is undefined => value === undefined;
+
+/** Take a published pipe down. A 204 has no body, so success carries nothing. */
+export function unpublish(
+  id: string,
+  manageKey: string,
+  signal?: AbortSignal,
+): Promise<Result<undefined, PublishServiceError>> {
+  return request(
+    `/api/published/${encodeURIComponent(id)}`,
+    { method: 'DELETE', headers: { [MANAGE_HEADER]: manageKey } },
+    isEmptyBody,
+    'changes',
     signal,
   );
 }

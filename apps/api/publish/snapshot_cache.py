@@ -5,6 +5,8 @@
 * Readers that arrive while a run is going on wait for that one run (single-flight).
 * At most 4 uncached runs go on at once, whatever the pipes.
 * A run that fails is never cached, and the failure reaches every waiting reader.
+* Expired entries are removed when a new one is stored, and at most MAX_ENTRIES are kept (the
+  oldest go first), so many distinct pipes cannot grow the memory without bound.
 
 It lives in memory in one process, so with several instances each keeps its own copy.
 """
@@ -20,6 +22,7 @@ from publish.snapshot import Snapshot
 
 SNAPSHOT_LIFETIME: Final = timedelta(minutes=4)
 MAX_CONCURRENT_PRODUCTIONS: Final = 4
+MAX_ENTRIES: Final = 500
 
 Producer = Callable[[], Awaitable[Snapshot]]
 
@@ -56,10 +59,23 @@ class SnapshotCache:
             # Not stored when the pipe was dropped (updated or unpublished) while it ran.
             if self._inflight.get(key) is asyncio.current_task():
                 self._entries[key[0]] = (key[1], snapshot)
+                self._evict()
             return snapshot
         finally:
             if self._inflight.get(key) is asyncio.current_task():
                 del self._inflight[key]
+
+    def _evict(self) -> None:
+        now = self._clock()
+        for pipe_id in [
+            pid for pid, (_, s) in self._entries.items() if now - s.produced_at >= SNAPSHOT_LIFETIME
+        ]:
+            del self._entries[pipe_id]
+        excess = len(self._entries) - MAX_ENTRIES
+        if excess > 0:
+            oldest = sorted(self._entries, key=lambda pid: self._entries[pid][1].produced_at)
+            for pipe_id in oldest[:excess]:
+                del self._entries[pipe_id]
 
     def drop(self, pipe_id: str) -> None:
         """Forget a pipe's snapshot, and make any run still going on for it uncached."""

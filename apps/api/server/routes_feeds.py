@@ -20,7 +20,7 @@ from server.errors import (
     store_unavailable,
 )
 from server.limits import FEED_LIMIT, limiter
-from server.routes_publish import deps_of, links_for
+from server.routes_publish import deps_of, links_for, loggable
 
 logger = logging.getLogger("phantom_pipes")
 
@@ -56,7 +56,7 @@ async def _read(request: Request, pipe_id: str) -> tuple[PublishedRecord, Snapsh
 
 def _log(kind: str, pipe_id: str, outcome: str, started: float) -> None:
     millis = round((time.monotonic() - started) * 1000)
-    logger.info("feed %s id=%s outcome=%s ms=%d", kind, pipe_id, outcome, millis)
+    logger.info("feed %s id=%s outcome=%s ms=%d", kind, loggable(pipe_id), outcome, millis)
 
 
 async def _serve(request: Request, pipe_id: str, kind: str) -> Response:

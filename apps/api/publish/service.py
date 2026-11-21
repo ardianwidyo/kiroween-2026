@@ -12,7 +12,7 @@ from typing import Any, Final
 
 from engine.source_types import SourceFetcher
 from engine.validate import ValidationIssue, issue_to_json, validate_pipe
-from publish.ids import hash_key, is_valid_id, new_manage_key, new_pipe_id
+from publish.ids import hash_key, is_valid_id, new_manage_key, new_pipe_id, verify_key
 from publish.snapshot import Snapshot, produce_snapshot
 from publish.snapshot_cache import SnapshotCache
 from publish.store import DuplicateId, PublishedRecord, PublishedStore
@@ -32,6 +32,10 @@ class PublishRefused(Exception):
 
 class PipeTooLarge(Exception):
     """The pipe document is above ``MAX_PIPE_BYTES``."""
+
+
+class InvalidManageKey(Exception):
+    """No key, a wrong key, an unknown id and a malformed id are all this one refusal."""
 
 
 @dataclass(frozen=True)
@@ -129,3 +133,30 @@ class PublishService:
             return await produce_snapshot(record.pipe, self._sources, self._context, self._clock())
 
         return await self._cache.get(record.id, record.version, produce)
+
+    async def _authorize(self, pipe_id: str, key: str | None) -> PublishedRecord:
+        """The record the key opens. The key is compared even when there is no such pipe, so the
+        time taken does not tell whether an id exists."""
+        record = await self._store.get(pipe_id) if is_valid_id(pipe_id) else None
+        matches = verify_key(key or "", record.key_hash if record is not None else None)
+        if record is None or not matches:
+            raise InvalidManageKey
+        return record
+
+    async def update(self, pipe_id: str, key: str | None, document: Any) -> PublishedRecord:
+        """Replace the pipe in place (same id, same links). The key is checked first."""
+        await self._authorize(pipe_id, key)
+        await self.check(document)
+        version = await self._store.update(pipe_id, copy.deepcopy(document), self._clock())
+        if version is None:  # unpublished between the check and the write
+            raise InvalidManageKey
+        self._cache.drop(pipe_id)
+        record = await self._store.get(pipe_id)
+        if record is None:
+            raise InvalidManageKey
+        return record
+
+    async def unpublish(self, pipe_id: str, key: str | None) -> None:
+        await self._authorize(pipe_id, key)
+        await self._store.delete(pipe_id)
+        self._cache.drop(pipe_id)
