@@ -39,7 +39,7 @@
             "config": {
               "field": "title",
               "op": "regex",
-              "value": "\b(AI|LLM|agents?)\b"
+              "value": "\\b(AI|LLM|agents?)\\b"
             }
           },
           {
