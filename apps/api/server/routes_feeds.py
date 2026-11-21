@@ -82,6 +82,7 @@ async def _serve(request: Request, pipe_id: str, kind: str) -> Response:
             page_url=page_url,
             produced_at=snapshot.produced_at,
             items=snapshot.items,
+            self_url=links_for(request, pipe_id)["rss"],
         )
         return Response(content=body, media_type=RSS_TYPE)
     feed = build_json_feed(

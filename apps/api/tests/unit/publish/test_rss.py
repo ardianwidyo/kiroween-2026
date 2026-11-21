@@ -138,3 +138,29 @@ def test_an_empty_output_is_a_valid_channel_with_no_items() -> None:
 
 def test_the_feed_carries_at_most_100_items() -> None:
     assert len(ET.fromstring(_render([_item() for _ in range(150)])).findall("channel/item")) == 100
+
+
+def test_a_self_link_is_added_when_the_feed_address_is_given() -> None:
+    body = render_rss(
+        name="n",
+        description="d",
+        page_url=PAGE,
+        produced_at=PRODUCED,
+        items=[],
+        self_url=PAGE + ".rss",
+    )
+
+    link = ET.fromstring(body).find("channel/{http://www.w3.org/2005/Atom}link")
+    assert link is not None
+    assert link.attrib == {
+        "href": PAGE + ".rss",
+        "rel": "self",
+        "type": "application/rss+xml",
+    }
+    parsed = feedparser.parse(body)
+    assert not parsed.bozo
+    assert any(entry.get("rel") == "self" for entry in parsed.feed.links)
+
+
+def test_there_is_no_self_link_without_a_feed_address() -> None:
+    assert ET.fromstring(_render([])).find("channel/{http://www.w3.org/2005/Atom}link") is None

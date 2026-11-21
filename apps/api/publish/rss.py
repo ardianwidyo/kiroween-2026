@@ -18,6 +18,8 @@ from publish.links import web_link
 from publish.snapshot import MAX_ITEMS
 
 GENERATOR: Final = "Phantom Pipes"
+ATOM_NS: Final = "http://www.w3.org/2005/Atom"
+ET.register_namespace("atom", ATOM_NS)
 UNTITLED: Final = "(untitled)"
 # Everything XML 1.0 allows is \t \n \r, U+0020..U+D7FF, U+E000..U+FFFD and U+10000..U+10FFFF.
 _XML_FORBIDDEN: Final = re.compile("[^\t\n\r\x20-퟿-�\U00010000-\U0010ffff]")
@@ -72,6 +74,7 @@ def render_rss(
     page_url: str,
     produced_at: datetime,
     items: Sequence[Mapping[str, Any]],
+    self_url: str | None = None,
 ) -> bytes:
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
@@ -80,6 +83,12 @@ def render_rss(
     _add(channel, "description", clean(description))
     _add(channel, "lastBuildDate", format_datetime(produced_at))
     _add(channel, "generator", GENERATOR)
+    if self_url:  # the feed's own address, which feed readers and validators ask for
+        ET.SubElement(
+            channel,
+            f"{{{ATOM_NS}}}link",
+            {"href": clean(self_url), "rel": "self", "type": "application/rss+xml"},
+        )
     for item in items[:MAX_ITEMS]:
         _add_item(channel, item)
     body: bytes = ET.tostring(rss, encoding="utf-8", xml_declaration=True)
