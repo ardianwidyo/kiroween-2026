@@ -42,3 +42,15 @@ Use this before the canvas exists, and as a fallback clip for the "Kiro: PBT" sc
 **If the medium is resting or unreachable** (daily cap reached, or Bedrock fails mid-take): the example chips still work. They summon a pre-checked **saved answer**, labelled "Saved answer". Say so on camera instead of retrying. Typed requests show "The medium is away tonight…" with a pointer to the examples.
 
 **Before recording**: run `uv run pytest -m live apps/api/tests/live/test_catalog_reachable.py` to confirm every catalog feed still answers, and do one full summon to warm the cache.
+
+## Tombstone slice (feature `004-tombstone-publish`): the closing scene, about 30 seconds
+
+1. **Publish (0:00–0:10)**: With a pipe on the canvas (the séance one works well), press **Publish**, then **Publish** again. Three links appear with the manage key; say "no account, just a key". Press **Copy** on the page link.
+2. **Open the tombstone (0:10–0:20)**: Open the page link on a phone (or a narrow window). The graph is there, read-only, with a **Run** button. Say "anyone with the link sees it, nobody can edit it".
+3. **Run (0:20–0:30)**: Press **Run** on the phone: statuses light up and the items appear, with "As of N seconds ago". Show the JSON or RSS link in a reader if there is time.
+
+**Optional beat**: press **Unpublish** and reload the phone: "This pipe has been laid to rest."
+
+**If the database is down** (the crypt is unreachable): say so on camera. Publishing shows "The crypt is unreachable. Try again in a few minutes." and the editor, Run and the séance keep working. Open a share link that was published earlier from a second tab only if the database came back.
+
+**Before recording**: start the API with the built web app (`PHANTOM_WEB_DIST`) so `/p/{id}` works on the phone, set `PHANTOM_PUBLIC_URL` to the address the phone can reach, publish once and open the link to warm the snapshot.

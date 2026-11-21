@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:8000',
+      // The public feeds of a published pipe; /p/{id} itself is the share page (the SPA).
+      '^/p/[a-z2-7]{12}\\.(json|rss)$': 'http://localhost:8000',
     },
     fs: {
       allow: ['..', path.resolve(__dirname, '../../packages/pipe-schema')],

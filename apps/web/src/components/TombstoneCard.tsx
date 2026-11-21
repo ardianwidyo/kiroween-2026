@@ -12,6 +12,8 @@ export interface TombstoneCardProps {
   readonly code: string;
   readonly path?: string | undefined;
   readonly selected?: boolean;
+  /** On the share page: nothing can be fixed here, so there is no Exorcise button. */
+  readonly readOnly?: boolean;
 }
 
 export function TombstoneCard({
@@ -24,6 +26,7 @@ export function TombstoneCard({
   code,
   path,
   selected = false,
+  readOnly = false,
 }: TombstoneCardProps) {
   const requestFieldFocus = useEditorStore((s) => s.requestFieldFocus);
 
@@ -64,15 +67,24 @@ export function TombstoneCard({
 
       {hint && <p className="text-[11px] text-mist leading-snug break-words">{hint}</p>}
 
-      <div className="pt-1 flex justify-end">
-        <button
-          type="button"
-          onClick={handleExorcise}
-          className="px-2 py-0.5 text-xs font-semibold rounded bg-surface text-ectoplasm border border-ectoplasm/50 hover:bg-crypt"
+      {readOnly ? (
+        <p
+          data-testid={`tombstone-readonly-${nodeId}`}
+          className="text-[11px] text-mist leading-snug"
         >
-          Exorcise
-        </button>
-      </div>
+          This page is read-only. Open a copy in the editor to fix it.
+        </p>
+      ) : (
+        <div className="pt-1 flex justify-end">
+          <button
+            type="button"
+            onClick={handleExorcise}
+            className="px-2 py-0.5 text-xs font-semibold rounded bg-surface text-ectoplasm border border-ectoplasm/50 hover:bg-crypt"
+          >
+            Exorcise
+          </button>
+        </div>
+      )}
     </div>
   );
 }

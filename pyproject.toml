@@ -13,7 +13,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["engine", "sources", "server", "medium"]
+known-first-party = ["engine", "sources", "server", "medium", "publish"]
 
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests"]
@@ -37,7 +37,7 @@ warn_redundant_casts = true
 # one by one: a `strict = true` inside a per-module section leaks onto every module, and then
 # the older tests (which are not annotated) fail the gate.
 [[tool.mypy.overrides]]
-module = ["engine.*", "medium.*"]
+module = ["engine.*", "medium.*", "publish.*"]
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_calls = true

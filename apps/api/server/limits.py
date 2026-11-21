@@ -13,5 +13,8 @@ VALIDATE_LIMIT: Final = "60/minute"
 READ_LIMIT: Final = "120/minute"
 SUMMON_LIMIT: Final = "5/minute"
 STATUS_LIMIT: Final = "60/minute"
+PUBLISH_LIMIT: Final = "10/hour"
+FEED_LIMIT: Final = "60/minute"
+MANAGE_LIMIT: Final = "30/hour"
 
 limiter = Limiter(key_func=get_remote_address)

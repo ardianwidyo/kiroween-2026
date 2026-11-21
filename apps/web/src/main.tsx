@@ -3,13 +3,13 @@ import { createRoot } from 'react-dom/client';
 import './theme/fonts';
 import './theme/effects.css';
 import '@xyflow/react/dist/style.css';
-import { App } from './App';
+import { Root } from './Root';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
-      <App />
+      <Root pathname={window.location.pathname} />
     </StrictMode>,
   );
 }

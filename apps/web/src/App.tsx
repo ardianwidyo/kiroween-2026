@@ -11,6 +11,8 @@ import { TopBar } from './components/TopBar';
 import { isStorageAvailable, loadDraft } from './editor/draft';
 import { startDraftAutosave, useEditorStore } from './editor/store';
 import { startCatalogMarkSync } from './medium/store';
+import { readCopyId, useCopyFromLink } from './share/useCopyFromLink';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { SeanceBox } from './components/SeanceBox';
 import { startScheduler } from './run/scheduler';
 import { useNarrowScreen } from './theme/useNarrowScreen';
@@ -28,11 +30,15 @@ export function App() {
       }),
   );
 
+  // A `?copy=` link: read once, so that the example picker does not replace the copy.
+  const [copyId] = useState(readCopyId);
+  const copy = useCopyFromLink(copyId);
+
   const [skipInitialExample] = useState(() => {
     const store = useEditorStore.getState();
     if (!isStorageAvailable()) {
       store.setStorageWarning(true);
-      return false;
+      return copyId !== null;
     }
     store.setStorageWarning(false);
     const res = loadDraft();
@@ -43,6 +49,7 @@ export function App() {
           origin: 'draft',
           livePreview: res.value.settings.livePreview,
           restoredAt: res.value.savedAt,
+          published: res.value.published ?? null,
         },
       );
       return true;
@@ -50,7 +57,7 @@ export function App() {
     if (!res.empty) {
       store.setToast(res.error);
     }
-    return false;
+    return copyId !== null;
   });
 
   const storageWarning = useEditorStore((s) => s.storageWarning);
@@ -92,6 +99,14 @@ export function App() {
           {!narrowScreen && <SidePanel />}
         </div>
         <Announcer />
+        <ConfirmDialog
+          open={copy.pending !== null}
+          title="Replace current pipe?"
+          message="Opening a copy will replace your unsaved changes on the canvas. Undo brings them back."
+          confirmLabel="Open the copy"
+          onCancel={copy.cancel}
+          onConfirm={copy.confirm}
+        />
       </div>
     </QueryClientProvider>
   );

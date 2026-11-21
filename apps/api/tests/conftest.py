@@ -51,3 +51,12 @@ def public_resolver():
         return [PUBLIC_ADDRESS]
 
     return resolve
+
+
+@pytest.fixture(autouse=True)
+def isolated_publish_store(tmp_path, monkeypatch):
+    """Every test gets its own SQLite file, and never reads a real DATABASE_URL."""
+    monkeypatch.setenv("PHANTOM_DB_PATH", str(tmp_path / "phantom.db"))
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("PHANTOM_WEB_DIST", str(tmp_path / "no-web-dist"))
+    monkeypatch.delenv("PHANTOM_PUBLIC_URL", raising=False)

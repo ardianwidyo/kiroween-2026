@@ -141,6 +141,7 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
         truncated: report?.truncated ?? false,
         stale,
         materialize: materializing,
+        ...(viewOnly ? { readOnly: true } : {}),
         ...(selectIsCatalogNode(catalogMarks, n.id) ? { fromCatalog: true } : {}),
         ...(report?.error ? { error: report.error } : {}),
         ...(serviceNodeIssue
@@ -172,6 +173,7 @@ function PipeCanvasInner({ viewOnly = false }: PipeCanvasProps) {
     selection,
     materializing,
     catalogMarks,
+    viewOnly,
   ]);
 
   const rfEdges: Edge[] = useMemo(() => {

@@ -1,0 +1,183 @@
+{
+  "result": {
+    "output": [
+      {
+        "title": "LLM Agents in the Midnight Crypt",
+        "link": "https://example.org/ai-agents",
+        "published": "2026-11-17T03:00:00Z",
+        "summary": "A study on autonomous AI agents navigating dark graphs.",
+        "extra": {
+          "source": "hn"
+        }
+      },
+      {
+        "title": "Spectral Attention Mechanisms for Large Language Models",
+        "link": "https://arxiv.org/abs/2611.00001",
+        "published": "2026-11-17T02:00:00Z",
+        "summary": "Improving LLM throughput with spectral attention.",
+        "extra": {
+          "source": "arxiv"
+        }
+      }
+    ],
+    "nodes": {
+      "hn": {
+        "status": "success",
+        "count": 20,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 120
+      },
+      "arxiv": {
+        "status": "success",
+        "count": 30,
+        "preview": [
+          {
+            "title": "Spectral Attention Mechanisms for Large Language Models",
+            "link": "https://arxiv.org/abs/2611.00001",
+            "published": "2026-11-17T02:00:00Z",
+            "summary": "Improving LLM throughput with spectral attention.",
+            "extra": {
+              "source": "arxiv"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 180
+      },
+      "merge": {
+        "status": "success",
+        "count": 50,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 1
+      },
+      "ai": {
+        "status": "success",
+        "count": 12,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 2
+      },
+      "unique": {
+        "status": "success",
+        "count": 12,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 1
+      },
+      "newest": {
+        "status": "success",
+        "count": 12,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 1
+      },
+      "top10": {
+        "status": "success",
+        "count": 2,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 1
+      },
+      "out": {
+        "status": "success",
+        "count": 2,
+        "preview": [
+          {
+            "title": "LLM Agents in the Midnight Crypt",
+            "link": "https://example.org/ai-agents",
+            "published": "2026-11-17T03:00:00Z",
+            "summary": "A study on autonomous AI agents navigating dark graphs.",
+            "extra": {
+              "source": "hn"
+            }
+          }
+        ],
+        "warnings": [],
+        "truncated": false,
+        "upstreamErrors": [],
+        "durationMs": 0
+      }
+    },
+    "durationMs": 310,
+    "startedAt": "2026-11-17T03:00:00Z"
+  },
+  "producedAt": "2026-11-19T10:00:00Z",
+  "ageSeconds": 42,
+  "truncated": false
+}

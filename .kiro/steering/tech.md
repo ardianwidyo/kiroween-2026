@@ -33,6 +33,8 @@ inclusion: always
 - A uv workspace root `pyproject.toml` (config only) makes `uv run …` work from the
   repo root.
 - Storage: SQLite for dev; PostgreSQL (Cloud SQL / Neon) for production.
+  - Access through SQLAlchemy Core (async): `aiosqlite` for SQLite (`PHANTOM_DB_PATH`, default `data/phantom.db`), `psycopg` for PostgreSQL (`DATABASE_URL`). Tables are created at startup; add Alembic when a second schema change appears.
+  - Published pipes (`apps/api/publish/`): one table, ids of 12 base32 characters, manage keys stored only as SHA-256 digests, results kept as a 5-minute in-memory snapshot that is never stored. Public routes `/p/{id}.json` and `/p/{id}.rss`; the page `/p/{id}` is served by the web app. See `specs/004-tombstone-publish/research.md`.
 - Tests: pytest + **Hypothesis** for every operator (see constitution principle III).
 - LLM "medium" (natural language → pipeline JSON): provider interface in
   `apps/api/medium/`, implementations for Amazon Bedrock and one fallback provider.

@@ -1,0 +1,10 @@
+{
+  "id": "a2b3c4d5e6f7",
+  "manageKey": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  "links": {
+    "page": "https://example.org/p/a2b3c4d5e6f7",
+    "json": "https://example.org/p/a2b3c4d5e6f7.json",
+    "rss": "https://example.org/p/a2b3c4d5e6f7.rss"
+  },
+  "publishedAt": "2026-11-19T10:00:00Z"
+}

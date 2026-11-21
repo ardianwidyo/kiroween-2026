@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "pipe_gone",
+    "message": "This pipe has been laid to rest."
+  }
+}

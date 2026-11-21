@@ -4,6 +4,7 @@ import { useRunStore } from '../run/store';
 import { autoLayout } from '../editor/layout';
 import { ExamplePicker } from './ExamplePicker';
 import { FileMenu } from './FileMenu';
+import { PublishMenu } from './PublishMenu';
 import { RunButton } from './RunButton';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -79,6 +80,8 @@ export function TopBar({
             </button>
 
             <FileMenu />
+
+            <PublishMenu />
 
             {children}
 
