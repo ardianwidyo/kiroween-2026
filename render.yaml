@@ -1,0 +1,22 @@
+# Render Blueprint: one web service (Docker) plus a free PostgreSQL database.
+# Dashboard: New > Blueprint > pick this repo. If "phantom-pipes" is taken, Render picks another
+# name; then set PHANTOM_PUBLIC_URL to the URL Render shows and redeploy.
+services:
+  - type: web
+    name: phantom-pipes
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/pipes
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: phantom-db
+          property: connectionString
+      - key: PHANTOM_PUBLIC_URL
+        value: https://phantom-pipes.onrender.com
+      - key: PHANTOM_MEDIUM_PROVIDER
+        value: "off"
+
+databases:
+  - name: phantom-db
+    plan: free
