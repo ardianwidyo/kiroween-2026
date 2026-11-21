@@ -39,3 +39,4 @@ errors) → nodes materialize on the canvas. Provider interface with Amazon Bedr
 
 ## Feature 4 — tombstone-publish (outline)
 Save pipe, publish at /p/{id}.json and /p/{id}.rss, read-only share page with run button.
+<!--  -->
