@@ -10,7 +10,8 @@ sort, de-duplicate; publish the result as a JSON/RSS endpoint anyone can use.
 > 🚧 Under construction during the Kiroween 2026 Submission Period.
 
 ## Live demo
-_Coming soon_
+**https://ardiankiroween.vercel.app** — no login needed. Open it, pick one of the example
+requests (or describe your own feed in plain English), then run and publish the pipe.
 
 ## Built with Kiro
 This repo is developed spec-first with [Kiro](https://kiro.dev) and
