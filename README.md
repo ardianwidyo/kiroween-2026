@@ -7,8 +7,6 @@ the grave: describe the feed you want in plain English, and an AI medium summons
 editable pipeline on a haunted node canvas. Merge RSS feeds, JSON APIs, and CSVs; filter,
 sort, de-duplicate; publish the result as a JSON/RSS endpoint anyone can use.
 
-> 🚧 Under construction during the Kiroween 2026 Submission Period.
-
 ## Live demo
 **https://ardiankiroween.vercel.app** — no login needed. Open it, pick one of the example
 requests (or describe your own feed in plain English), then run and publish the pipe.
@@ -122,6 +120,22 @@ npm run typecheck
 npm test -- --coverage
 npm run e2e
 ```
+
+## Pre-existing and third-party code
+
+All application code in `apps/` and `packages/` was written during the Kiroween 2026
+Submission Period (first commit: 2026-11-16). The following were not written for this
+project:
+
+- **[GitHub Spec Kit](https://github.com/github/spec-kit) (MIT), v1.0.12.dev0.** Generated
+  by `specify init` and used unchanged or lightly adapted: the templates, scripts, workflows
+  and integration manifests in `.specify/`, the Spec Kit agent skills in `.agents/skills/`
+  and `.claude/skills/`, and the Spec Kit command prompts in `.kiro/prompts/`. The project
+  constitution in `.specify/memory/` and everything in `specs/` and `.kiro/specs/` were
+  written for this project.
+- **Open-source dependencies** declared in `pyproject.toml` / `uv.lock` and
+  `apps/web/package.json` / `package-lock.json` (FastAPI, React, React Flow, and others),
+  installed from PyPI and npm under their own licenses. They are not vendored into this repo.
 
 ## License
 [MIT](LICENSE)
