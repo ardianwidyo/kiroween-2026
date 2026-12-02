@@ -1,4 +1,4 @@
-import { validatePipe, type Pipe } from '../pipe/schema';
+import { validatePipe, type AjvError, type Pipe } from '../pipe/schema';
 import type { Layout } from './layout';
 
 export const EDITOR_FILE_FORMAT = 'phantom-pipes.editor/v1';
@@ -75,7 +75,43 @@ function cleanLayout(rawLayout: unknown, pipe: Pipe): Layout {
   return result;
 }
 
+/** Schema checks that an empty text field fails while the user has not typed it yet. */
+const UNFINISHED_FIELD_KEYWORDS: ReadonlySet<string> = new Set(['pattern', 'minLength', 'format']);
+
+function valueAtPointer(doc: unknown, pointer: string): unknown {
+  const parts = pointer
+    .split('/')
+    .slice(1)
+    .map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~'));
+  let current: unknown = doc;
+  for (const part of parts) {
+    if (typeof current !== 'object' || current === null) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+/** An empty field is unfinished work, not a broken document; the Problems region reports it. */
+function isUnfinishedField(err: AjvError, rawPipe: unknown): boolean {
+  return (
+    UNFINISHED_FIELD_KEYWORDS.has(err.keyword) && valueAtPointer(rawPipe, err.instancePath) === ''
+  );
+}
+
+/** Strict parse for files the user imports: the pipe must pass every schema check. */
 export function parse(rawText: string): ParseResult {
+  return parseEnvelope(rawText, false);
+}
+
+/**
+ * Parse for the autosaved draft. Autosave keeps unfinished work (e.g. a source whose URL is
+ * still empty), so restoring it must accept empty fields that an imported file may not have.
+ */
+export function parseDraft(rawText: string): ParseResult {
+  return parseEnvelope(rawText, true);
+}
+
+function parseEnvelope(rawText: string, allowUnfinishedFields: boolean): ParseResult {
   const byteSize = new TextEncoder().encode(rawText).length;
   if (byteSize > MAX_FILE_BYTES) {
     return {
@@ -125,7 +161,9 @@ export function parse(rawText: string): ParseResult {
     rawPipe = parsed;
   }
 
-  const ajvErrors = validatePipe(rawPipe);
+  const ajvErrors = validatePipe(rawPipe).filter(
+    (err) => !(allowUnfinishedFields && isUnfinishedField(err, rawPipe)),
+  );
   if (ajvErrors.length > 0) {
     const firstErr = ajvErrors[0]!;
     return {
@@ -207,7 +245,7 @@ export function loadDraft(): ParseResult & { readonly empty?: boolean } {
     if (raw === null) {
       return { ok: false, error: 'No draft', empty: true };
     }
-    return parse(raw);
+    return parseDraft(raw);
   } catch {
     return { ok: false, error: 'Storage unavailable' };
   }

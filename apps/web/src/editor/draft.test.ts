@@ -110,6 +110,57 @@ describe('Editor File envelope & draft storage (contracts/editor-file.md)', () =
     expect(res.ok).toBe(true);
   });
 
+  describe('draft with unfinished fields (a source added from the palette, URL not typed yet)', () => {
+    const unfinishedPipe: Pipe = {
+      ...examplePipe,
+      nodes: [
+        ...examplePipe.nodes,
+        { id: 'csv', type: 'source.csv', config: { url: '' } } as Pipe['nodes'][number],
+      ],
+    };
+
+    it('restores the draft instead of discarding it', () => {
+      // Arrange
+      window.localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        serialize({ pipe: unfinishedPipe, layout: { csv: { x: 5, y: 6 } } }),
+      );
+
+      // Act
+      const loaded = loadDraft();
+
+      // Assert
+      expect(loaded.ok).toBe(true);
+      if (loaded.ok) {
+        expect(loaded.value.pipe).toEqual(unfinishedPipe);
+        expect(loaded.value.layout).toEqual({ csv: { x: 5, y: 6 } });
+      }
+    });
+
+    it('still refuses the same pipe as an imported file', () => {
+      const res = parse(JSON.stringify(unfinishedPipe));
+      expect(res.ok).toBe(false);
+    });
+
+    it('still refuses a draft that is malformed, not just unfinished', () => {
+      // Arrange: a filled-in URL that breaks the pattern is an error, not missing work
+      const badUrlPipe: Pipe = {
+        ...examplePipe,
+        nodes: [
+          ...examplePipe.nodes,
+          { id: 'csv', type: 'source.csv', config: { url: 'ftp://x' } } as Pipe['nodes'][number],
+        ],
+      };
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, serialize({ pipe: badUrlPipe, layout: {} }));
+
+      // Act
+      const loaded = loadDraft();
+
+      // Assert
+      expect(loaded.ok).toBe(false);
+    });
+  });
+
   it('handles storage access that throws and reports isStorageAvailable() = false', () => {
     expect(isStorageAvailable()).toBe(true);
 
